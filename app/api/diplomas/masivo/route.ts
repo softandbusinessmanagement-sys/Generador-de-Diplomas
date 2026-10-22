@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
-import { buildDiplomaCode, buildVerificationCode } from "@/lib/diploma-code";
+import { buildUniqueDiplomaCode, buildUniqueVerificationCode } from "@/lib/diploma-code";
 import { requireAdminRoute } from "@/lib/auth";
 import { asNullable, diplomaCreateSchema } from "@/lib/validation";
 import { handleRouteError, jsonError } from "@/lib/http";
@@ -163,8 +163,8 @@ export async function POST(request: Request) {
           continue;
         }
 
-        const diplomaCode = buildDiplomaCode();
-        const verificationCode = buildVerificationCode();
+        const diplomaCode = await buildUniqueDiplomaCode(supabase);
+        const verificationCode = await buildUniqueVerificationCode(supabase);
         const qrUrl = `${appUrl}/verificar?token=${verificationCode}`;
         const pdfPath = buildDiplomaPdfPath(diplomaCode, payload.dni);
         const docxPath = buildDiplomaDocxPath(diplomaCode, payload.dni);

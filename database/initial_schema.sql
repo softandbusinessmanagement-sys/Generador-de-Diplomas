@@ -5,6 +5,28 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ======================
+-- TABLA: rate_limits (para rate limiting persistente)
+-- ======================
+CREATE TABLE IF NOT EXISTS public.rate_limits (
+  id BIGSERIAL PRIMARY KEY,
+  key TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_limits_key ON public.rate_limits (key);
+CREATE INDEX IF NOT EXISTS idx_rate_limits_created_at ON public.rate_limits (created_at);
+
+-- Políticas RLS para rate_limits
+ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS rate_limits_allow_all ON public.rate_limits;
+CREATE POLICY rate_limits_allow_all
+ON public.rate_limits
+FOR ALL
+USING (true)
+WITH CHECK (true);
+
+-- ======================
 -- TABLA: personas
 -- ======================
 CREATE TABLE IF NOT EXISTS public.personas (
@@ -179,7 +201,6 @@ CREATE OR REPLACE FUNCTION public.verify_diploma(p_input TEXT)
 RETURNS TABLE (
   diploma_id UUID,
   codigo_diploma VARCHAR,
-  codigo_verificacion VARCHAR,
   estado VARCHAR,
   fecha_emision DATE,
   tipo_diploma VARCHAR,
@@ -188,7 +209,8 @@ RETURNS TABLE (
   modalidad VARCHAR,
   institucion_emisora VARCHAR,
   beneficiario_dni VARCHAR,
-  beneficiario_nombre_completo VARCHAR
+  beneficiario_nombre_completo VARCHAR,
+  es_valido BOOLEAN
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -199,7 +221,6 @@ BEGIN
   SELECT
     d.id,
     d.codigo_diploma,
-    d.codigo_verificacion,
     d.estado,
     d.fecha_emision,
     d.tipo_diploma,
@@ -208,11 +229,15 @@ BEGIN
     d.modalidad,
     d.institucion_emisora,
     p.dni,
-    p.nombre_completo
+    p.nombre_completo,
+    CASE 
+      WHEN d.estado = 'anulado' THEN false
+      ELSE true 
+    END AS es_valido
   FROM public.diplomas d
   JOIN public.personas p ON p.id = d.persona_id
-  WHERE p_input = p.dni
-     OR p_input = d.codigo_verificacion
+  WHERE (p_input = p.dni OR p_input = d.codigo_verificacion)
+    AND d.estado != 'anulado'
   LIMIT 1;
 END;
 $$;

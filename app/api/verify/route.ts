@@ -48,13 +48,14 @@ export async function POST(request: Request) {
 
     const record = data?.[0];
     if (!record) {
-      return jsonError(404, "Diploma no encontrado.");
+      return jsonError(404, "Diploma no encontrado o invalidado.");
     }
 
     return NextResponse.json({
       diplomaId: record.diploma_id,
       codigoDiploma: record.codigo_diploma,
       estado: record.estado,
+      esValido: record.es_valido,
       fechaEmision: record.fecha_emision,
       tipoDiploma: record.tipo_diploma,
       tituloLogro: record.titulo_o_logro,

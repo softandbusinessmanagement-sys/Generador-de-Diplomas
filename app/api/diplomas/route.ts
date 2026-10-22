@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildDiplomaCode, buildVerificationCode } from "@/lib/diploma-code";
+import { buildUniqueDiplomaCode, buildUniqueVerificationCode } from "@/lib/diploma-code";
 import { requireAdminRoute } from "@/lib/auth";
 import { handleRouteError, jsonError } from "@/lib/http";
 import {
@@ -114,8 +114,8 @@ export async function POST(request: Request) {
       return jsonError(500, "No se pudo registrar a la persona.");
     }
 
-    const diplomaCode = buildDiplomaCode();
-    const verificationCode = buildVerificationCode();
+    const diplomaCode = await buildUniqueDiplomaCode(supabase);
+    const verificationCode = await buildUniqueVerificationCode(supabase);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
     const qrUrl = `${appUrl}/verificar?token=${verificationCode}`;
     const bucket = getDiplomaBucket();

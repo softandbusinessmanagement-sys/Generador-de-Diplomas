@@ -3,7 +3,8 @@ import { z } from "zod";
 const dniSchema = z
   .string()
   .trim()
-  .regex(/^\d{8}$/, "El DNI debe tener exactamente 8 dígitos.");
+  .regex(/^[0-9]{8}$/, "El DNI debe tener exactamente 8 dígitos numéricos.")
+  .transform((val) => val.padStart(8, '0')); // Asegurar 8 dígitos con ceros iniciales
 
 const isoDateSchema = z
   .string()

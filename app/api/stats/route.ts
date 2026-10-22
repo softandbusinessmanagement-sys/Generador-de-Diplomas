@@ -8,22 +8,27 @@ export async function GET() {
   try {
     const { supabase } = await requireAdminRoute();
 
-    const [totalRes, generatedRes, verifiedRes, canceledRes] = await Promise.all([
-      supabase.from("diplomas").select("*", { head: true, count: "exact" }),
-      supabase.from("diplomas").select("*", { head: true, count: "exact" }).eq("estado", "generado"),
-      supabase.from("diplomas").select("*", { head: true, count: "exact" }).eq("estado", "verificado"),
-      supabase.from("diplomas").select("*", { head: true, count: "exact" }).eq("estado", "anulado")
-    ]);
+    // Usar GROUP BY para obtener todos los estados en UNA sola query
+    const { data, error } = await supabase
+      .from("diplomas")
+      .select("estado, count(*)")
+      .group("estado");
 
-    if (totalRes.error || generatedRes.error || verifiedRes.error || canceledRes.error) {
+    if (error) {
       return jsonError(500, "No se pudieron cargar las estadísticas.");
     }
 
+    // Procesar resultados
+    const stats: Record<string, number> = {};
+    data?.forEach((row: any) => {
+      stats[row.estado] = Number(row.count);
+    });
+
     return NextResponse.json({
-      total: totalRes.count ?? 0,
-      generado: generatedRes.count ?? 0,
-      verificado: verifiedRes.count ?? 0,
-      anulado: canceledRes.count ?? 0
+      total: (stats.generado ?? 0) + (stats.verificado ?? 0) + (stats.anulado ?? 0),
+      generado: stats.generado ?? 0,
+      verificado: stats.verificado ?? 0,
+      anulado: stats.anulado ?? 0
     });
   } catch (error) {
     return handleRouteError(error);
