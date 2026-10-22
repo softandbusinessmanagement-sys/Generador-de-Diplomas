@@ -34,9 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
-# Local environment files
+# Local environment files - NEVER commit these
 .env.local
 .env*.local
+.env.development
+.env.production
+.env.test
 
 # vercel
 .vercel
