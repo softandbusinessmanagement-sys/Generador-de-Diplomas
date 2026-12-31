@@ -5,7 +5,7 @@ import { getDiplomaBucket } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const supabase = getPanelSupabase();
@@ -34,11 +34,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
 
     const bytes = await file.arrayBuffer();
+    const inline = new URL(request.url).searchParams.get("inline") === "1";
     return new NextResponse(bytes, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${diploma.codigo_diploma}.pdf"`,
+        "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${diploma.codigo_diploma}.pdf"`,
         "Cache-Control": "no-store"
       }
     });

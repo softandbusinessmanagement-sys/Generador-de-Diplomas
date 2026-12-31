@@ -17,6 +17,12 @@
 | RF-009 | Descarga de DOCX/PDF y plantilla Excel | Alta | Implementado |
 | RF-010 | Actualización parcial de diploma/persona vía API | Media | Implementado |
 | RF-011 | Autenticación de administradores con Supabase Auth | Media | Deshabilitada temporalmente |
+| RF-012 | Vista previa en vivo del diploma en el formulario y vista previa PDF antes de emitir | Alta | Implementado |
+| RF-013 | Vista previa del PDF de diplomas ya emitidos desde el listado | Alta | Implementado |
+| RF-014 | Manual de uso dentro de la aplicación (`/manual`) y en `docs/MANUAL_DE_USUARIO.md` | Media | Implementado |
+| RF-015 | Carga masiva en dos pasos: analizar sin emitir y luego confirmar | Alta | Implementado |
+| RF-016 | Validación previa con resumen, errores por fila, detección de duplicados y reporte CSV | Alta | Implementado |
+| RF-017 | Límite configurable de filas por lote (`BULK_MAX_ROWS`) y resultados por fila | Media | Implementado |
 
 ## 2. Requerimientos no funcionales
 

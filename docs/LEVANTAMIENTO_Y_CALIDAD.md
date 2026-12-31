@@ -189,3 +189,43 @@
 - [x] Build, typecheck, lint y pruebas pasan.
 - [ ] Proyecto Supabase activo configurado en producción (pendiente: crear proyecto y aplicar SQL).
 - [ ] Despliegue Vercel desde este repositorio verificado (pendiente: commit/push y corregir proyecto vinculado).
+
+
+---
+
+## 8. Iteración 2026-12-31 — Vista previa, manual y carga masiva
+
+### 8.1 Nuevos requerimientos implementados
+
+- Vista previa en vivo del diploma en el formulario individual (HTML referencial con datos actuales).
+- Vista previa PDF del documento a emitir (`POST /api/diplomas/preview`) sin persistencia.
+- Vista previa embebida del PDF de diplomas ya emitidos (`/api/diplomas/[id]/pdf?inline=1`).
+- Manual de uso en `/manual` y `docs/MANUAL_DE_USUARIO.md`.
+- Carga masiva en dos pasos: análisis previo sin emisión y confirmación posterior.
+- Resumen de carga (total, válidas, con errores, duplicadas), tabla de filas, errores por fila, detección de duplicados, reporte CSV de errores y resultados por fila tras procesar.
+- Límite configurable de filas por lote (`BULK_MAX_ROWS`, 300 por defecto, tope 2000).
+
+### 8.2 Pruebas añadidas y resultados
+
+| Suite | Casos nuevos | Resultado |
+|---|---|---|
+| `tests/bulk-import.test.ts` | Validación de filas/errores/duplicados, límite configurable, endpoint `masivo?mode=preview` | 3/3 OK |
+| `tests/preview-api.test.ts` | PDF de vista previa válido, rechazo 422 de datos inválidos, rechazo de exceso de filas | 3/3 OK |
+| Suites anteriores | validación, Excel, DOCX, PDF, códigos | 11/11 OK |
+| **Total unitario/integración** | | **17/17 OK** |
+
+E2E Playwright actualizado y ejecutado con Supabase simulado:
+
+- Vista previa en vivo refleja los datos del formulario.
+- Botón **Vista previa PDF** abre un iframe `blob:` y se cierra correctamente.
+- Botón **Vista previa** de un diploma emitido carga `/api/diplomas/[id]/pdf?inline=1`.
+- Carga masiva: **Analizar archivo** → `1 válida / 1 con error / 0 duplicadas`; descarga de reporte CSV; **Confirmar y generar 1 diploma** → `1/2 diplomas generados, 1 fallido`; tabla de resultados por fila.
+- Página `/manual` responde 200 y contiene secciones de vista previa y carga masiva.
+- Se corrigió CSP/X-Frame-Options para permitir iframes propios (`frame-src 'self' blob:`, `SAMEORIGIN`).
+- Resultado final: **sin errores de consola, sin errores JS y sin peticiones fallidas de la aplicación**.
+
+### 8.3 Deuda técnica vigente
+
+- El procesamiento de carga masiva sigue siendo síncrono dentro de la función serverless; para lotes grandes conviene una cola/worker o límite más bajo según timeout del hosting.
+- `PATCH /api/diplomas/[id]` no regenera DOCX/PDF emitidos.
+- El panel sigue sin autenticación por requerimiento temporal.

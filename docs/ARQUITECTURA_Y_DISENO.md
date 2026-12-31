@@ -94,8 +94,11 @@ Diplomas Web UC es una aplicación web construida con **Next.js 16 (App Router)*
 | `PATCH /api/diplomas/[id]` | API | Actualiza datos de persona/diploma (solo campos enviados). |
 | `DELETE /api/diplomas/[id]` | API | Anula diploma (`estado = 'anulado'`). |
 | `GET /api/diplomas/[id]/docx` | API | Descarga DOCX desde Storage. |
-| `GET /api/diplomas/[id]/pdf` | API | Descarga PDF desde Storage. |
-| `POST /api/diplomas/masivo` | API | Carga masiva desde `.xlsx`/`.xls` (máx. 10 MB). |
+| `GET /api/diplomas/[id]/pdf` | API | Descarga PDF desde Storage (`?inline=1` para vista previa embebida). |
+| `POST /api/diplomas/masivo?mode=preview` | API | Analiza el Excel sin emitir: resumen, errores por fila, duplicados y valores normalizados. |
+| `POST /api/diplomas/masivo?mode=process` | API | Confirma y genera los diplomas de las filas válidas; devuelve resultado por fila. |
+| `POST /api/diplomas/preview` | API | Genera un PDF de vista previa con códigos temporales sin guardar en BD ni Storage. |
+| `GET /manual` | Página | Manual de uso integrado en la aplicación. |
 | `GET /api/stats` | API | Totales generado/verificado/anulado. |
 | `POST /api/verify` | API | Verificación pública por DNI/token; rate limit 20/min por IP. |
 | `GET /templates/plantilla-diplomas.xlsx` | Estático | Plantilla Excel descargable. |
@@ -356,3 +359,43 @@ No usa base de datos ni red; todos los datos se procesan en el navegador.
 - `docs/LOGICA.md` — lógica de negocio y casos de uso (documento previo; la parte de login queda reemplazada por acceso directo).
 - `docs/seguridad.md` — controles y recomendaciones de seguridad actualizados.
 - `docs/requerimientos-sistema.md` — requerimientos actualizados.
+
+
+---
+
+## 7. Actualización 2026-12-31 — Vista previa, manual y carga masiva
+
+### 7.1 Vista previa de documentos
+
+- **Vista previa en vivo:** componente cliente `app/dashboard/diploma-preview.tsx` que renderiza un diploma referencial (tipo de documento, beneficiario, rol, tema, facultad, escuela, fechas) y se actualiza con el formulario individual.
+- **Vista previa PDF individual:** botón que llama a `POST /api/diplomas/preview`; valida con Zod, genera el PDF real con `pdf-lib` y `qrcode` usando `VISTA-PREVIA` y un QR provisional, y lo devuelve inline (`Content-Disposition: inline`) sin escribir en Supabase.
+- **Vista previa de diplomas emitidos:** botón **Vista previa** en cada fila del listado que abre un modal con `iframe` apuntando a `/api/diplomas/[id]/pdf?inline=1`.
+- **CSP/iframe:** se configuró `frame-src 'self' blob:` y `frame-ancestors 'self'` / `X-Frame-Options: SAMEORIGIN` para permitir la vista previa propia sin abrir la aplicación a marcos externos.
+- **PDF mejorado:** `lib/pdf-diploma.ts` usa el tipo de documento como título, muestra rol, tema, carrera y modalidad, y ajusta texto largo con ajuste de tamaño y líneas envueltas.
+
+### 7.2 Manual de uso
+
+- Página `/manual` (`app/manual/page.tsx`) con acceso desde el panel y desde el manual de verificación.
+- Guía en Markdown: `docs/MANUAL_DE_USUARIO.md`.
+- Incluye: acceso, registro individual, carga masiva en dos pasos, columnas del Excel, listado/búsqueda/anulación, verificación pública, errores frecuentes y buenas prácticas.
+
+### 7.3 Carga masiva mejorada (dos pasos)
+
+```
+Seleccionar archivo
+  → POST /api/diplomas/masivo?mode=preview
+      → validar extensión (.xlsx/.xls), tamaño ≤ 10 MB y límite de filas (BULK_MAX_ROWS, 300 por defecto)
+      → readBulkWorkbook(): detecta hoja con columna DNI
+      → validateBulkRows(): normaliza, valida con Zod, detecta duplicados (DNI+tipo+título+fecha+tema)
+      → devuelve totalRows, validRows, invalidRows, duplicateRows, warnings, filas
+  → UI muestra resumen, tabla de vista previa y permite descargar reporte CSV de errores
+  → POST /api/diplomas/masivo?mode=process
+      → reprocesa y emite solo filas válidas (persona → códigos → DOCX/PDF → Storage → diplomas)
+      → devuelve created, failed, warnings y results por fila (estado, código o error)
+      → actualiza listado y estadísticas
+```
+
+- Componente dedicado: `app/dashboard/bulk-upload.tsx` (pasos visuales, estados de carga, tabla de análisis, tabla de resultados, descarga CSV).
+- Lógica reutilizable en `lib/excel-import.ts` (`validateBulkRows`, `getBulkMaxRows`).
+- Los duplicados dentro del archivo no se emiten y se informan.
+- Los errores no detienen el lote: las filas válidas sí se generan y las fallidas se reportan por fila.

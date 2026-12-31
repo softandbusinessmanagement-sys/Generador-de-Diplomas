@@ -41,3 +41,12 @@
 - Configurar variables de entorno (incluida `SUPABASE_SERVICE_ROLE_KEY`) en local y Vercel.
 - Commit/push de los cambios y corregir la vinculación del proyecto Vercel (el dominio actual `generador-de-diplomas.vercel.app` sirve otra aplicación).
 - Definir protección adicional del panel abierto (Basic Auth de hosting, VPN o reactivar Auth).
+
+
+## Iteración vista previa, manual y carga masiva (2026-12-31)
+
+- Añadida vista previa en vivo del diploma y vista previa PDF antes de emitir; vista previa embebida de diplomas existentes.
+- Añadido manual de uso en `/manual` y `docs/MANUAL_DE_USUARIO.md`.
+- Rediseñada la carga masiva en dos pasos con análisis previo, detección de duplicados, reporte CSV de errores y resultados por fila.
+- Añadidas pruebas de validación masiva y endpoints de vista previa; 17 pruebas unitarias/integración y E2E actualizado.
+- Ajustada CSP/X-Frame-Options para permitir la vista previa propia.

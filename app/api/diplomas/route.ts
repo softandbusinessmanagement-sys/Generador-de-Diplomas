@@ -160,7 +160,12 @@ export async function POST(request: Request) {
       apellidoMaterno: asNullable(payload.apellidoMaterno),
       facultad: asNullable(payload.facultad),
       escuelaProfesional: asNullable(payload.escuelaProfesional),
+      carrera: asNullable(payload.carrera),
+      modalidad: asNullable(payload.modalidad),
+      tipoDiploma: payload.tipoDiploma,
+      rol: asNullable(payload.rol),
       tituloLogro: payload.tituloLogro,
+      tema: asNullable(payload.tema),
       fechaEvento: asNullable(payload.fechaEvento),
       fechaEmision: payload.fechaEmision,
       institucionEmisora: DEFAULT_INSTITUTION

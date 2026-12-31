@@ -1,4 +1,6 @@
 import * as XLSX from "xlsx";
+import type { z } from "zod";
+import { diplomaCreateSchema } from "./validation";
 
 export const MAX_BULK_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -159,4 +161,94 @@ export function readBulkWorkbook(bytes: ArrayBuffer) {
   }
 
   return null;
+}
+
+export const DEFAULT_BULK_MAX_ROWS = 300;
+
+export function getBulkMaxRows() {
+  const configured = Number.parseInt(process.env.BULK_MAX_ROWS ?? "", 10);
+  return Number.isFinite(configured) && configured > 0 ? Math.min(configured, 2000) : DEFAULT_BULK_MAX_ROWS;
+}
+
+export type BulkPreviewValues = {
+  dni: string;
+  nombres: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
+  tipoDiploma: string;
+  rol: string;
+  tituloLogro: string;
+  tema: string;
+  facultad: string;
+  escuelaProfesional: string;
+  fechaEmision: string;
+  fechaEvento: string;
+};
+
+export type BulkValidatedRow = {
+  rowNumber: number;
+  valid: boolean;
+  values: BulkPreviewValues;
+  errors: string[];
+  parsed: z.infer<typeof diplomaCreateSchema> | null;
+};
+
+export function validateBulkRows(rawRows: BulkRow[]): BulkValidatedRow[] {
+  const seen = new Map<string, number>();
+  const results: BulkValidatedRow[] = [];
+
+  for (let i = 0; i < rawRows.length; i += 1) {
+    const rowNumber = i + 2; // la fila 1 es el encabezado
+    const normalized = normalizeBulkRow(rawRows[i]);
+    const parsed = diplomaCreateSchema.safeParse(normalized);
+    const errors = parsed.success
+      ? []
+      : parsed.error.issues.map((issue) => {
+          const field = issue.path.join(".");
+          return field ? `${field}: ${issue.message}` : issue.message;
+        });
+
+    const values: BulkPreviewValues = {
+      dni: normalized.dni,
+      nombres: normalized.nombres,
+      apellidoPaterno: normalized.apellidoPaterno,
+      apellidoMaterno: normalized.apellidoMaterno,
+      tipoDiploma: normalized.tipoDiploma,
+      rol: normalized.rol,
+      tituloLogro: normalized.tituloLogro,
+      tema: normalized.tema,
+      facultad: normalized.facultad,
+      escuelaProfesional: normalized.escuelaProfesional,
+      fechaEmision: normalized.fechaEmision,
+      fechaEvento: normalized.fechaEvento
+    };
+
+    let validParsed = parsed.success ? parsed.data : null;
+    if (validParsed) {
+      const key = [
+        values.dni,
+        values.tipoDiploma.toUpperCase(),
+        values.tituloLogro.toLowerCase(),
+        values.fechaEmision,
+        values.tema.toLowerCase()
+      ].join("|");
+      const duplicateOf = seen.get(key);
+      if (duplicateOf) {
+        errors.push(`Registro duplicado en el archivo (coincide con la fila ${duplicateOf}).`);
+        validParsed = null;
+      } else {
+        seen.set(key, rowNumber);
+      }
+    }
+
+    results.push({
+      rowNumber,
+      valid: validParsed !== null,
+      values,
+      errors,
+      parsed: validParsed
+    });
+  }
+
+  return results;
 }

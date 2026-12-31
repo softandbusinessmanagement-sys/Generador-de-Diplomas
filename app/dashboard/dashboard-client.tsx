@@ -1,6 +1,8 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { BulkUpload } from "@/app/dashboard/bulk-upload";
+import { DiplomaPreview } from "@/app/dashboard/diploma-preview";
 
 type DiplomaItem = {
   id: string;
@@ -26,11 +28,46 @@ type Stats = {
   anulado: number;
 };
 
+type FormPreviewData = {
+  tipoDiploma: string;
+  nombres: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
+  rol: string;
+  tema: string;
+  tituloLogro: string;
+  facultad: string;
+  escuelaProfesional: string;
+  fechaEmision: string;
+  fechaEvento: string;
+};
+
+type PdfPreviewState = {
+  url: string;
+  title: string;
+  isObjectUrl: boolean;
+  item?: DiplomaItem;
+};
+
 const EMPTY_STATS: Stats = {
   total: 0,
   generado: 0,
   verificado: 0,
   anulado: 0
+};
+
+const INITIAL_FORM_PREVIEW: FormPreviewData = {
+  tipoDiploma: "CERTIFICADO",
+  nombres: "",
+  apellidoPaterno: "",
+  apellidoMaterno: "",
+  rol: "",
+  tema: "",
+  tituloLogro: "",
+  facultad: "",
+  escuelaProfesional: "",
+  fechaEmision: "",
+  fechaEvento: ""
 };
 
 function readMessage(payload: unknown, fallback: string) {
@@ -45,18 +82,44 @@ function readMessage(payload: unknown, fallback: string) {
   return maybeMessage ?? fallback;
 }
 
+function readDiplomaPayload(formData: FormData) {
+  return {
+    dni: String(formData.get("dni") ?? ""),
+    nombres: String(formData.get("nombres") ?? ""),
+    apellidoPaterno: String(formData.get("apellidoPaterno") ?? ""),
+    apellidoMaterno: String(formData.get("apellidoMaterno") ?? ""),
+    correo: String(formData.get("correo") ?? ""),
+    telefono: String(formData.get("telefono") ?? ""),
+    tipoDiploma: String(formData.get("tipoDiploma") ?? ""),
+    rol: String(formData.get("rol") ?? ""),
+    categoria: String(formData.get("categoria") ?? ""),
+    tituloLogro: String(formData.get("tituloLogro") ?? ""),
+    descripcion: String(formData.get("descripcion") ?? ""),
+    facultad: String(formData.get("facultad") ?? ""),
+    escuelaProfesional: String(formData.get("escuelaProfesional") ?? ""),
+    carrera: String(formData.get("carrera") ?? ""),
+    modalidad: String(formData.get("modalidad") ?? ""),
+    tema: String(formData.get("tema") ?? ""),
+    fechaEmision: String(formData.get("fechaEmision") ?? ""),
+    fechaEvento: String(formData.get("fechaEvento") ?? ""),
+    numeroResolucion: String(formData.get("numeroResolucion") ?? ""),
+    observaciones: String(formData.get("observaciones") ?? "")
+  };
+}
+
 export function DashboardClient() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [items, setItems] = useState<DiplomaItem[]>([]);
   const [stats, setStats] = useState<Stats>(EMPTY_STATS);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [bulkLoading, setBulkLoading] = useState(false);
-  const [bulkMessage, setBulkMessage] = useState<string | null>(null);
-  const [bulkWarnings, setBulkWarnings] = useState<string[]>([]);
+  const [formPreview, setFormPreview] = useState<FormPreviewData>(INITIAL_FORM_PREVIEW);
+  const [pdfPreview, setPdfPreview] = useState<PdfPreviewState | null>(null);
 
   const refreshAll = useCallback(async () => {
     setError(null);
@@ -91,6 +154,23 @@ export function DashboardClient() {
 
   const totalPages = Math.max(1, Math.ceil(total / 25));
 
+  function handleFormInput(event: FormEvent<HTMLFormElement>) {
+    const formData = new FormData(event.currentTarget);
+    setFormPreview({
+      tipoDiploma: String(formData.get("tipoDiploma") ?? ""),
+      nombres: String(formData.get("nombres") ?? ""),
+      apellidoPaterno: String(formData.get("apellidoPaterno") ?? ""),
+      apellidoMaterno: String(formData.get("apellidoMaterno") ?? ""),
+      rol: String(formData.get("rol") ?? ""),
+      tema: String(formData.get("tema") ?? ""),
+      tituloLogro: String(formData.get("tituloLogro") ?? ""),
+      facultad: String(formData.get("facultad") ?? ""),
+      escuelaProfesional: String(formData.get("escuelaProfesional") ?? ""),
+      fechaEmision: String(formData.get("fechaEmision") ?? ""),
+      fechaEvento: String(formData.get("fechaEvento") ?? "")
+    });
+  }
+
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -98,29 +178,7 @@ export function DashboardClient() {
     setError(null);
     setFeedback(null);
     const formData = new FormData(form);
-
-    const payload = {
-      dni: String(formData.get("dni") ?? ""),
-      nombres: String(formData.get("nombres") ?? ""),
-      apellidoPaterno: String(formData.get("apellidoPaterno") ?? ""),
-      apellidoMaterno: String(formData.get("apellidoMaterno") ?? ""),
-      correo: String(formData.get("correo") ?? ""),
-      telefono: String(formData.get("telefono") ?? ""),
-      tipoDiploma: String(formData.get("tipoDiploma") ?? ""),
-      rol: String(formData.get("rol") ?? ""),
-      categoria: String(formData.get("categoria") ?? ""),
-      tituloLogro: String(formData.get("tituloLogro") ?? ""),
-      descripcion: String(formData.get("descripcion") ?? ""),
-      facultad: String(formData.get("facultad") ?? ""),
-      escuelaProfesional: String(formData.get("escuelaProfesional") ?? ""),
-      carrera: String(formData.get("carrera") ?? ""),
-      modalidad: String(formData.get("modalidad") ?? ""),
-      tema: String(formData.get("tema") ?? ""),
-      fechaEmision: String(formData.get("fechaEmision") ?? ""),
-      fechaEvento: String(formData.get("fechaEvento") ?? ""),
-      numeroResolucion: String(formData.get("numeroResolucion") ?? ""),
-      observaciones: String(formData.get("observaciones") ?? "")
-    };
+    const payload = readDiplomaPayload(formData);
 
     const response = await fetch("/api/diplomas", {
       method: "POST",
@@ -137,8 +195,59 @@ export function DashboardClient() {
 
     setFeedback(readMessage(data, "Diploma registrado correctamente."));
     form.reset();
+    setFormPreview(INITIAL_FORM_PREVIEW);
     setLoading(false);
     await refreshAll();
+  }
+
+  async function handlePreviewPdf() {
+    const form = formRef.current;
+    if (!form) return;
+    const payload = readDiplomaPayload(new FormData(form));
+    setPreviewLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/diplomas/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        const payloadError = await response.json().catch(() => null);
+        setError(readMessage(payloadError, "No se pudo generar la vista previa. Revise los datos obligatorios."));
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      setPdfPreview({
+        url,
+        title: "Vista previa del documento a emitir",
+        isObjectUrl: true
+      });
+    } catch {
+      setError("No se pudo generar la vista previa del documento.");
+    } finally {
+      setPreviewLoading(false);
+    }
+  }
+
+  function closePdfPreview() {
+    setPdfPreview((current) => {
+      if (current?.isObjectUrl) {
+        window.setTimeout(() => URL.revokeObjectURL(current.url), 0);
+      }
+      return null;
+    });
+  }
+
+  function handleOpenSavedPreview(item: DiplomaItem) {
+    setPdfPreview({
+      url: `/api/diplomas/${item.id}/pdf?inline=1`,
+      title: `Vista previa del diploma ${item.codigoDiploma}`,
+      isObjectUrl: false,
+      item
+    });
   }
 
   async function handleCancel(id: string) {
@@ -168,52 +277,17 @@ export function DashboardClient() {
     window.open(`/api/diplomas/${item.id}/pdf`, "_blank", "noopener,noreferrer");
   }
 
-  async function handleBulkUpload(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBulkLoading(true);
-    setBulkMessage(null);
-    setBulkWarnings([]);
-    setError(null);
-
-    const formData = new FormData(form);
-    const file = formData.get("file");
-    if (!(file instanceof File) || file.size === 0) {
-      setBulkLoading(false);
-      setBulkMessage("Seleccione un archivo Excel válido.");
-      return;
-    }
-
-    const response = await fetch("/api/diplomas/masivo", {
-      method: "POST",
-      body: formData
-    });
-    const data = await response.json().catch(() => null);
-
-    if (!response.ok) {
-      setBulkLoading(false);
-      setBulkMessage(readMessage(data, "No se pudo procesar la carga masiva."));
-      return;
-    }
-
-    const totalRows = Number((data as { totalRows?: number }).totalRows ?? 0);
-    const created = Number((data as { created?: number }).created ?? 0);
-    const failed = Number((data as { failed?: number }).failed ?? 0);
-    setBulkMessage(`Carga completada: ${created}/${totalRows} registros creados. Fallidos: ${failed}.`);
-    setBulkWarnings(Array.isArray((data as { warnings?: unknown }).warnings)
-      ? ((data as { warnings: string[] }).warnings).slice(0, 100)
-      : []);
-    setBulkLoading(false);
-    form.reset();
-    await refreshAll();
-  }
-
   return (
     <section className="grid" style={{ gap: "1rem" }}>
-      <div className="row">
-        <button className="button secondary" onClick={() => void refreshAll()} type="button">
-          Actualizar datos
-        </button>
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <div className="row">
+          <button className="button secondary" onClick={() => void refreshAll()} type="button">
+            Actualizar datos
+          </button>
+        </div>
+        <a className="button secondary" href="/manual">
+          Manual de uso
+        </a>
       </div>
 
       <section className="card grid grid-2">
@@ -233,116 +307,134 @@ export function DashboardClient() {
 
       <section className="card">
         <h2>Registrar diploma individual</h2>
-        <form className="grid" onSubmit={handleCreate} style={{ marginTop: "0.8rem" }}>
-          <div className="grid grid-2">
-            <div>
-              <label htmlFor="dni">DNI *</label>
-              <input id="dni" name="dni" required maxLength={8} />
+        <p className="muted" style={{ marginTop: "0.3rem" }}>
+          Complete los datos y revise la vista previa en tiempo real antes de emitir el documento.
+        </p>
+        <div className="form-preview-layout" style={{ marginTop: "0.9rem" }}>
+          <form
+            ref={formRef}
+            className="grid"
+            onSubmit={handleCreate}
+            onInput={handleFormInput}
+            aria-label="Formulario de registro individual"
+          >
+            <div className="grid grid-2">
+              <div>
+                <label htmlFor="dni">DNI *</label>
+                <input id="dni" name="dni" required maxLength={8} inputMode="numeric" pattern="[0-9]{8}" />
+              </div>
+              <div>
+                <label htmlFor="tipoDiploma">Tipo de documento *</label>
+                <input
+                  id="tipoDiploma"
+                  name="tipoDiploma"
+                  required
+                  defaultValue={INITIAL_FORM_PREVIEW.tipoDiploma}
+                  list="tipos-documento"
+                />
+                <datalist id="tipos-documento">
+                  <option value="CERTIFICADO" />
+                  <option value="DIPLOMA" />
+                  <option value="RECONOCIMIENTO" />
+                  <option value="CONSTANCIA" />
+                  <option value="TITULO" />
+                  <option value="TITULACION" />
+                </datalist>
+              </div>
+              <div>
+                <label htmlFor="rol">Rol o participación</label>
+                <input id="rol" name="rol" placeholder="Ponente, participante, organizador…" />
+              </div>
+              <div>
+                <label htmlFor="nombres">Nombres *</label>
+                <input id="nombres" name="nombres" required />
+              </div>
+              <div>
+                <label htmlFor="apellidoPaterno">Apellido paterno *</label>
+                <input id="apellidoPaterno" name="apellidoPaterno" required />
+              </div>
+              <div>
+                <label htmlFor="apellidoMaterno">Apellido materno</label>
+                <input id="apellidoMaterno" name="apellidoMaterno" />
+              </div>
+              <div>
+                <label htmlFor="fechaEmision">Fecha de emisión *</label>
+                <input id="fechaEmision" name="fechaEmision" type="date" required />
+              </div>
+              <div>
+                <label htmlFor="fechaEvento">Fecha de evento</label>
+                <input id="fechaEvento" name="fechaEvento" type="date" />
+              </div>
+              <div>
+                <label htmlFor="facultad">Facultad</label>
+                <input id="facultad" name="facultad" />
+              </div>
+              <div>
+                <label htmlFor="escuelaProfesional">Escuela profesional</label>
+                <input id="escuelaProfesional" name="escuelaProfesional" />
+              </div>
+              <div>
+                <label htmlFor="carrera">Carrera</label>
+                <input id="carrera" name="carrera" />
+              </div>
+              <div>
+                <label htmlFor="modalidad">Modalidad</label>
+                <input id="modalidad" name="modalidad" placeholder="Presencial, Virtual…" />
+              </div>
+              <div>
+                <label htmlFor="categoria">Categoría</label>
+                <input id="categoria" name="categoria" />
+              </div>
+              <div>
+                <label htmlFor="numeroResolucion">Número resolución</label>
+                <input id="numeroResolucion" name="numeroResolucion" />
+              </div>
+              <div>
+                <label htmlFor="correo">Correo</label>
+                <input id="correo" name="correo" type="email" />
+              </div>
+              <div>
+                <label htmlFor="telefono">Teléfono</label>
+                <input id="telefono" name="telefono" />
+              </div>
             </div>
             <div>
-              <label htmlFor="tipoDiploma">Tipo diploma *</label>
-              <input id="tipoDiploma" name="tipoDiploma" required defaultValue="TITULACION" />
+              <label htmlFor="tema">Tema / evento</label>
+              <input id="tema" name="tema" placeholder="Tema que aparecerá en el diploma" />
             </div>
             <div>
-              <label htmlFor="rol">Rol o participación</label>
-              <input id="rol" name="rol" placeholder="Ponente, participante, organizador…" />
+              <label htmlFor="tituloLogro">Título o logro *</label>
+              <input id="tituloLogro" name="tituloLogro" required />
             </div>
             <div>
-              <label htmlFor="nombres">Nombres *</label>
-              <input id="nombres" name="nombres" required />
+              <label htmlFor="descripcion">Descripción</label>
+              <textarea id="descripcion" name="descripcion" />
             </div>
             <div>
-              <label htmlFor="apellidoPaterno">Apellido paterno *</label>
-              <input id="apellidoPaterno" name="apellidoPaterno" required />
+              <label htmlFor="observaciones">Observaciones</label>
+              <textarea id="observaciones" name="observaciones" />
             </div>
-            <div>
-              <label htmlFor="apellidoMaterno">Apellido materno</label>
-              <input id="apellidoMaterno" name="apellidoMaterno" />
+            <div className="row">
+              <button className="button primary" disabled={loading || previewLoading} type="submit">
+                {loading ? "Registrando..." : "Registrar diploma"}
+              </button>
+              <button
+                className="button secondary"
+                disabled={previewLoading || loading}
+                onClick={() => void handlePreviewPdf()}
+                type="button"
+              >
+                {previewLoading ? "Generando vista previa..." : "Vista previa PDF"}
+              </button>
             </div>
-            <div>
-              <label htmlFor="fechaEmision">Fecha de emisión *</label>
-              <input id="fechaEmision" name="fechaEmision" type="date" required />
-            </div>
-            <div>
-              <label htmlFor="carrera">Carrera</label>
-              <input id="carrera" name="carrera" />
-            </div>
-            <div>
-              <label htmlFor="modalidad">Modalidad</label>
-              <input id="modalidad" name="modalidad" />
-            </div>
-            <div>
-              <label htmlFor="categoria">Categoría</label>
-              <input id="categoria" name="categoria" />
-            </div>
-            <div>
-              <label htmlFor="facultad">Facultad</label>
-              <input id="facultad" name="facultad" />
-            </div>
-            <div>
-              <label htmlFor="escuelaProfesional">Escuela profesional</label>
-              <input id="escuelaProfesional" name="escuelaProfesional" />
-            </div>
-            <div>
-              <label htmlFor="numeroResolucion">Número resolución</label>
-              <input id="numeroResolucion" name="numeroResolucion" />
-            </div>
-            <div>
-              <label htmlFor="correo">Correo</label>
-              <input id="correo" name="correo" type="email" />
-            </div>
-            <div>
-              <label htmlFor="telefono">Teléfono</label>
-              <input id="telefono" name="telefono" />
-            </div>
-            <div>
-              <label htmlFor="fechaEvento">Fecha de evento</label>
-              <input id="fechaEvento" name="fechaEvento" type="date" />
-            </div>
-            <div>
-              <label htmlFor="tema">Tema</label>
-              <input id="tema" name="tema" />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="tituloLogro">Título o logro *</label>
-            <input id="tituloLogro" name="tituloLogro" required />
-          </div>
-          <div>
-            <label htmlFor="descripcion">Descripción</label>
-            <textarea id="descripcion" name="descripcion" />
-          </div>
-          <div>
-            <label htmlFor="observaciones">Observaciones</label>
-            <textarea id="observaciones" name="observaciones" />
-          </div>
-          <button className="button primary" disabled={loading} type="submit">
-            {loading ? "Registrando..." : "Registrar diploma"}
-          </button>
-        </form>
+          </form>
+          <aside className="preview-panel" aria-label="Vista previa en vivo">
+            <DiplomaPreview data={formPreview} />
+          </aside>
+        </div>
       </section>
 
-      <section className="card">
-        <h2>Carga masiva desde Excel</h2>
-        <p className="muted" style={{ marginTop: "0.3rem" }}>
-          El archivo debe contener columnas como mínimo: dni, nombres, apellido_paterno, tipo_diploma,
-          titulo_o_logro y fecha_emision.
-        </p>
-        <form className="row" style={{ marginTop: "0.8rem" }} onSubmit={handleBulkUpload}>
-          <a href="/templates/plantilla-diplomas.xlsx" download>Descargar plantilla Excel</a>
-          <input type="file" name="file" accept=".xlsx,.xls" required />
-          <button className="button secondary" disabled={bulkLoading} type="submit">
-            {bulkLoading ? "Procesando..." : "Procesar archivo"}
-          </button>
-        </form>
-        {bulkMessage ? <p className="muted">{bulkMessage}</p> : null}
-        {bulkWarnings.length > 0 ? (
-          <details>
-            <summary>Ver errores de filas (mostrando hasta 100)</summary>
-            <ul>{bulkWarnings.map((warning, index) => <li key={`${index}-${warning}`}>{warning}</li>)}</ul>
-          </details>
-        ) : null}
-      </section>
+      <BulkUpload onProcessed={refreshAll} />
 
       <section className="card">
         <div className="row" style={{ justifyContent: "space-between" }}>
@@ -358,7 +450,7 @@ export function DashboardClient() {
             value={search}
           />
         </div>
-        <div style={{ overflowX: "auto", marginTop: "0.7rem" }}>
+        <div className="table-scroll" style={{ marginTop: "0.7rem" }}>
           <table className="table">
             <thead>
               <tr>
@@ -406,8 +498,16 @@ export function DashboardClient() {
                       <div className="row">
                         <button
                           className="button secondary"
+                          disabled={!item.hasPdf}
+                          onClick={() => handleOpenSavedPreview(item)}
+                          type="button"
+                        >
+                          Vista previa
+                        </button>
+                        <button
+                          className="button secondary"
                           disabled={!item.hasDocx}
-                          onClick={() => void handleDownloadDocx(item)}
+                          onClick={() => handleDownloadDocx(item)}
                           type="button"
                         >
                           DOCX
@@ -415,7 +515,7 @@ export function DashboardClient() {
                         <button
                           className="button secondary"
                           disabled={!item.hasPdf}
-                          onClick={() => void handleDownloadPdf(item)}
+                          onClick={() => handleDownloadPdf(item)}
                           type="button"
                         >
                           PDF
@@ -442,6 +542,48 @@ export function DashboardClient() {
 
       {feedback ? <p className="success-text">{feedback}</p> : null}
       {error ? <p className="error-text">{error}</p> : null}
+
+      {pdfPreview ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={pdfPreview.title} onClick={closePdfPreview}>
+          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <p className="eyebrow">Documento</p>
+                <h2>{pdfPreview.title}</h2>
+              </div>
+              <button className="button secondary" onClick={closePdfPreview} type="button">
+                Cerrar
+              </button>
+            </div>
+            <iframe className="preview-frame" src={pdfPreview.url} title={pdfPreview.title} />
+            <div className="row" style={{ justifyContent: "flex-end", marginTop: "0.75rem" }}>
+              {pdfPreview.item ? (
+                <>
+                  <button
+                    className="button secondary"
+                    onClick={() => handleDownloadDocx(pdfPreview.item as DiplomaItem)}
+                    type="button"
+                  >
+                    Descargar DOCX
+                  </button>
+                  <button
+                    className="button primary"
+                    onClick={() => handleDownloadPdf(pdfPreview.item as DiplomaItem)}
+                    type="button"
+                  >
+                    Descargar PDF
+                  </button>
+                </>
+              ) : (
+                <p className="muted" style={{ fontSize: "0.84rem" }}>
+                  Esta vista previa usa códigos temporales; al registrar se asignan los códigos definitivos y el QR
+                  de verificación.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

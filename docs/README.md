@@ -2,6 +2,7 @@
 
 | Documento | Contenido |
 |---|---|
+| [MANUAL_DE_USUARIO.md](MANUAL_DE_USUARIO.md) | Manual de uso del panel, vista previa, carga masiva en dos pasos y verificación pública. |
 | [ARQUITECTURA_Y_DISENO.md](ARQUITECTURA_Y_DISENO.md) | Arquitectura de software, diseño del sistema, modelo de datos, decisiones, flujo de trabajo y despliegue. |
 | [LEVANTAMIENTO_Y_CALIDAD.md](LEVANTAMIENTO_Y_CALIDAD.md) | Levantamiento de información, actores, requisitos, reglas de negocio, plan de pruebas, resultados y deuda técnica. |
 | [ESTADO_GIT_Y_DESPLIEGUE.md](ESTADO_GIT_Y_DESPLIEGUE.md) | Estado de Git, rama/remoto, Vercel y verificación del despliegue actual. |
