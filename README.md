@@ -1,225 +1,80 @@
 # Diplomas Web UC
 
-Sistema de gestión y verificación de diplomas, certificados y reconocimientos construido con Next.js 16, TypeScript y Supabase.
+Sistema de generación, gestión y verificación de diplomas para la Universidad Continental, construido con Next.js 16, TypeScript, Supabase (PostgreSQL + Storage) y desplegable en Vercel.
 
-## 📁 Estructura
+## Acceso actual (panel abierto, sin login)
 
-- `app/`: páginas, dashboard y Route Handlers de la API.
-- `lib/`: autenticación, acceso a Supabase, validación y generación de documentos.
+- **Panel administrativo (dirección única):** `/panel`
+- **Verificación pública:** `/verificar` (acepta `?token=` para el QR o `?dni=`)
+- `/`, `/login` y `/dashboard` redirigen a `/panel`.
+
+> El panel no pide usuario ni contraseña. El backend usa `SUPABASE_SERVICE_ROLE_KEY` solo del lado servidor para operar con Supabase. Protégelo a nivel de URL/red o vuelve a activar autenticación cuando corresponda.
+
+## Estructura
+
+- `app/`: páginas (`/panel`, `/verificar`) y Route Handlers de la API.
+- `lib/`: validación, acceso a Supabase, generación de DOCX/PDF, importación Excel y rate limiting.
 - `database/`: esquema inicial y migraciones SQL incrementales.
-- `scripts/`: scripts de utilidad (generación de plantillas, inicialización de desarrollo).
 - `templates/`: plantilla DOCX usada al generar diplomas.
-- `public/templates/`: archivos descargables desde la aplicación, incluida la plantilla Excel.
-- `docs/`: requerimientos, arquitectura, seguridad, diagramas y referencias técnicas.
+- `public/templates/`: plantilla Excel descargable.
+- `tests/`: pruebas automatizadas (`node:test` + `tsx`).
+- `docs/`: arquitectura, diseño, flujo de trabajo, levantamiento, calidad, seguridad, diagnóstico y estado de Git/despliegue.
 
-## 🚀 Inicio Rápido
+## Inicio local
 
-### 1. Configuración inicial
+1. Instala Node.js compatible con Next.js 16 y ejecuta `npm install`.
+2. Copia `.env.example` a `.env.local` y configura:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (clave pública/anon)
+   - `SUPABASE_SERVICE_ROLE_KEY` (**obligatoria** para el panel abierto; solo servidor)
+   - `NEXT_PUBLIC_APP_URL` (por ejemplo `http://localhost:3000`)
+   - `SUPABASE_STORAGE_DIPLOMAS_BUCKET=diplomas`
+   - `PANEL_ADMIN_ID` (opcional; si falta se usa el primer administrador activo)
+3. En Supabase SQL Editor ejecuta en orden:
+   - `database/initial_schema.sql`
+   - `database/migrations/20260930_add_rol_to_diplomas.sql`
+   - `database/migrations/20261012_admin_diplomas_search_pagination.sql`
+4. Crea un usuario en Supabase Auth y agrega su perfil en `public.administradores` (necesario para `registrado_por`; no se usa login):
 
-```bash
-# Clonar e instalar dependencias
-npm install
-
-# Copiar variables de entorno
-cp .env.example .env.local
-
-# Configurar variables en .env.local (ver .env.example)
-```
-
-### 2. Configurar Base de Datos (Supabase)
-
-Ejecuta en **Supabase SQL Editor** en este orden:
-
-1. **Esquema inicial:**
-   ```bash
-   -- Ejecutar: database/initial_schema.sql
+   ```sql
+   INSERT INTO public.administradores (id, nombres, apellidos, correo, rol, activo)
+   VALUES ('UUID_DEL_USUARIO_AUTH', 'Nombre', 'Apellido', 'admin@ejemplo.edu', 'principal', true);
    ```
 
-2. **Migraciones:**
-   ```bash
-   -- Ejecutar migraciones en orden de fecha:
-   -- database/migrations/20260930_add_rol_to_diplomas.sql
-   -- database/migrations/20261012_admin_diplomas_search_pagination.sql
-   ```
+   Alternativa: `npm run init-dev` (requiere `SUPABASE_SERVICE_ROLE_KEY` en `.env.local`).
+5. Confirma que exista el bucket privado `diplomas` con sus políticas (incluidas en el esquema inicial).
+6. La plantilla DOCX está en `templates/diploma-template.docx`. Conserva sus marcadores entre corchetes (`[Nombres]`, `[Tema]`, etc.).
+7. Inicia con `npm run dev` y abre `http://localhost:3000/panel`.
 
-3. **Crear usuario administrador:**
-   - Ve a **Supabase → Authentication → Users → Add User**
-   - Crea un usuario con email y contraseña
-   - Copia el **UUID** del usuario creado
-   - Ejecuta en SQL Editor:
-     ```sql
-     INSERT INTO public.administradores (id, nombres, apellidos, correo, rol, activo)
-     VALUES ('UUID_DEL_USUARIO', 'Admin', 'Principal', 'admin@ejemplo.com', 'principal', true);
-     ```
+## Uso
 
-O **usa el script de inicialización:**
-```bash
-npm run init-dev
-# Sigue las instrucciones para crear usuario automáticamente
-```
+1. Abre `/panel`.
+2. Registra diplomas individualmente o descarga la plantilla Excel, completa la hoja `DATOS` y procesa el archivo `.xlsx`.
+3. Revisa los errores por fila si la carga es parcial.
+4. Busca por DNI, nombre, código o título; usa la paginación de 25 resultados.
+5. Descarga DOCX o PDF desde cada fila o anula el diploma.
+6. Verifica públicamente en `/verificar` (o escaneando el QR del PDF).
 
-### 3. Configurar Storage
+La plantilla Excel descargable incluye una fila de ejemplo en la hoja `DATOS` (primera hoja). Las columnas obligatorias son `dni`, `nombres`, `apellido_paterno`, `tipo_diploma`, `titulo_o_logro` y `fecha_emision`. El importador acepta tanto encabezados legibles (`DNI (*)`, `Título o Logro (*)`) como canónicos (`dni`, `titulo_o_logro`). Fechas: `AAAA-MM-DD`, `DD/MM/AAAA` o fecha válida de Excel. Elimina o reemplaza la fila de ejemplo antes de importar.
 
-El bucket `diplomas` se crea automáticamente con el schema. Verifica que:
-- Exista el bucket **`diplomas`** (privado)
-- Las políticas estén configuradas (incluidas en el schema)
-
-### 4. Plantillas
-
-- **DOCX:** `templates/diploma-template.docx` (con marcadores entre corchetes)
-- **Excel:** `public/templates/plantilla-diplomas.xlsx` (descargable desde dashboard)
-
-### 5. Iniciar la aplicación
+## Pruebas y calidad
 
 ```bash
-npm run dev
-# Abre: http://localhost:3000
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm audit --omit=dev
 ```
 
-## 📝 Uso
+## Documentación
 
-### Acceso Administrativo
-1. Inicia sesión en `/login` con el usuario administrador
-2. **Dashboard** (`/dashboard`):
-   - Registrar diplomas **individualmente** (formulario)
-   - **Carga masiva** desde Excel
-   - Buscar por DNI, nombre, código o título
-   - Anular diplomas
-   - Descargar archivos DOCX/PDF
-
-### Verificación Pública
-- Accede a `/verificar`
-- Ingresa **DNI** o **código de verificación** (del QR)
-- El sistema muestra los datos públicos del diploma
-
-### Plantilla Excel para Carga Masiva
-
-**📥 Descargar plantilla:**
-- Desde el dashboard: "Descargar plantilla Excel"
-- O directamente: `/templates/plantilla-diplomas.xlsx`
-
-**📝 Campos requeridos (obligatorios):**
-| Campo | Ejemplo | Descripción |
-|-------|---------|-------------|
-| `dni` | `12345678` | DNI (8 dígitos, acepta ceros iniciales) |
-| `nombres` | `Juan Carlos` | Nombres completos |
-| `apellido_paterno` | `García` | Apellido paterno |
-| `tipo_diploma` | `CERTIFICADO` | Tipo: DIPLOMA, CERTIFICADO, RECONOCIMIENTO, CONSTANCIA, TITULO |
-| `titulo_o_logro` | `Certificado de Participación` | Título del reconocimiento |
-| `fecha_emision` | `2026-10-21` | Fecha de emisión (AAAA-MM-DD) |
-
-**📋 Campos opcionales:**
-| Campo | Ejemplo | Descripción |
-|-------|---------|-------------|
-| `apellido_materno` | `López` | Apellido materno |
-| `correo` | `juan@example.com` | Email del beneficiario |
-| `telefono` | `987654321` | Teléfono |
-| `rol` | `Ponente` | Rol: Ponente, Participante, Organizador, etc. |
-| `categoria` | `Académico` | Categoría del reconocimiento |
-| `facultad` | `Ingeniería` | Facultad |
-| `escuelaProfesional` | `Ingeniería de Sistemas` | Escuela profesional |
-| `carrera` | `Ingeniería de Software` | Carrera |
-| `modalidad` | `Virtual` | Modalidad: Presencial, Virtual, Semipresencial |
-| `tema` | `Congreso de Tecnología` | Tema del evento |
-| `fecha_evento` | `2026-10-20` | Fecha del evento (AAAA-MM-DD) |
-| `numeroResolucion` | `R.D. N° 123-2026` | Número de resolución |
-| `descripcion` | `Por participación activa...` | Descripción adicional |
-| `observaciones` | `Aprobado por consejo` | Observaciones internas |
-
-**⚠️ Importante:**
-- La **primera fila** es el encabezado (NO eliminar)
-- La **segunda fila** es un ejemplo (DEBE eliminarse antes de cargar)
-- Los **campos obligatorios** no pueden estar vacíos
-- Las **fechas** deben ser AAAA-MM-DD o formato válido de Excel
-
-## 🔧 Variables de Entorno
-
-Copia `.env.example` a `.env.local` y configura:
-
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_tu_clave_anon
-
-# URL base para enlaces QR (cambiar en producción)
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Nombre del bucket de storage (opcional, por defecto: diplomas)
-SUPABASE_STORAGE_DIPLOMAS_BUCKET=diplomas
-```
-
-**⚠️ Seguridades:**
-- NUNCA uses `service_role` key en variables `NEXT_PUBLIC_*`
-- NUNCA compartas `.env.local` en Git
-- El bucket debe ser **PRIVADO**
-
-## 🚀 Despliegue
-
-### 1. Configurar variables de entorno en Vercel
-Añade las mismas variables del `.env.example` en:
-**Vercel → Project → Settings → Environment Variables**
-
-### 2. Aplicar migraciones SQL
-Ejecuta todas las migraciones antes de desplegar:
-- `database/initial_schema.sql`
-- `database/migrations/*.sql` (en orden de fecha)
-
-### 3. Configurar Storage
-- El bucket `diplomas` debe existir y ser **PRIVADO**
-- Sube la plantilla DOCX a `templates/diploma-template.docx`
-
-### 4. Desplegar
-```bash
-vercel
-# O desde el dashboard de Vercel
-```
-
-## 🔐 Seguridad
-
-El sistema incluye:
-- ✅ Autenticación con Supabase Auth
-- ✅ Autorización por roles (principal/secundario)
-- ✅ Validación de datos con Zod
-- ✅ Headers de seguridad (CSP, X-Frame-Options, HSTS)
-- ✅ Rate limiting en verificación pública
-- ✅ RLS (Row Level Security) en todas las tablas
-- ✅ Funciones SQL con SECURITY DEFINER controlado
-
-## 📊 Estadísticas
-
-El dashboard muestra:
-- Total de diplomas
-- Diplomas por estado (generado, verificado, anulado)
-- Búsqueda paginada con filtros
-
-## 📚 Documentación
-
-- 📋 [Requerimientos](docs/requerimientos-sistema.md)
-- 🏗️ [Arquitectura](docs/arquitectura.md)
-- 🔒 [Seguridad](docs/seguridad.md)
-- 📊 [Diagramas](docs/diagramas/)
-- 📖 [Documentación Técnica](docs/referencias/documentacion-tecnica.docx)
-- 🎯 [Plan de Acción](docs/plan-accion.md)
-
-## 🛠️ Scripts Disponibles
-
-| Script | Descripción |
-|--------|-------------|
-| `npm run dev` | Iniciar servidor de desarrollo |
-| `npm run build` | Construir para producción |
-| `npm run start` | Iniciar servidor de producción |
-| `npm run lint` | Ejecutar linter |
-| `npm run typecheck` | Verificar tipos TypeScript |
-| `npm run generate:template` | Generar plantilla Excel |
-| `npm run init-dev` | Crear usuario administrador de prueba |
-
-## 📞 Soporte
-
-Para problemas:
-1. Revisa la consola del navegador (F12)
-2. Verifica los logs del servidor
-3. Consulta la documentación
-
-## 📜 Licencia
-
-Proyecto académico - Universidad Continental
+- [Arquitectura, diseño y flujo de trabajo](docs/ARQUITECTURA_Y_DISENO.md)
+- [Levantamiento, pruebas y calidad](docs/LEVANTAMIENTO_Y_CALIDAD.md)
+- [Estado de Git y despliegue](docs/ESTADO_GIT_Y_DESPLIEGUE.md)
+- [Diagnóstico inicial y correcciones](docs/diagnostico-2026-12-31.md)
+- [Guía de acceso y configuración](ACCESO_DESARROLLO.md)
+- [Seguridad](docs/seguridad.md)
+- [Requerimientos](docs/requerimientos-sistema.md)
+- [Lógica de negocio](docs/LOGICA.md)
+- [Plan de acción](docs/plan-accion.md)

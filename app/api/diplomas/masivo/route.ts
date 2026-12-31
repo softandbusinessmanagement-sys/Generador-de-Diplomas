@@ -1,94 +1,17 @@
 import { NextResponse } from "next/server";
-import * as XLSX from "xlsx";
 import { buildUniqueDiplomaCode, buildUniqueVerificationCode } from "@/lib/diploma-code";
-import { requireAdminRoute } from "@/lib/auth";
+import { getPanelSupabase, resolvePanelAdminId } from "@/lib/panel";
 import { asNullable, diplomaCreateSchema } from "@/lib/validation";
 import { handleRouteError, jsonError } from "@/lib/http";
 import { buildDocxFromTemplate, buildTemplateData } from "@/lib/docx-template";
 import { buildDiplomaPdf } from "@/lib/pdf-diploma";
 import { buildDiplomaDocxPath, buildDiplomaPdfPath, getDiplomaBucket } from "@/lib/storage";
+import { MAX_BULK_FILE_SIZE, normalizeBulkRow, readBulkWorkbook } from "@/lib/excel-import";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const DEFAULT_INSTITUTION = "Universidad Continental";
-
-function getRawCell(row: Record<string, unknown>, aliases: string[]) {
-  for (const alias of aliases) {
-    if (row[alias] !== undefined && row[alias] !== null) {
-      return row[alias];
-    }
-  }
-  return "";
-}
-
-function getCell(row: Record<string, unknown>, aliases: string[]) {
-  const value = getRawCell(row, aliases);
-  return String(value ?? "").trim();
-}
-
-function normalizeDate(value: unknown) {
-  if (!value) {
-    return "";
-  }
-
-  if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return value.toISOString().slice(0, 10);
-  }
-
-  if (typeof value === "number") {
-    const parsed = XLSX.SSF.parse_date_code(value);
-    if (parsed) {
-      const year = String(parsed.y).padStart(4, "0");
-      const month = String(parsed.m).padStart(2, "0");
-      const day = String(parsed.d).padStart(2, "0");
-      return `${year}-${month}-${day}`;
-    }
-  }
-
-  const str = String(value).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-    return str;
-  }
-
-  const latamMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (latamMatch) {
-    const [, day, month, year] = latamMatch;
-    return `${year}-${month}-${day}`;
-  }
-
-  return str;
-}
-
-function getDateCell(row: Record<string, unknown>, aliases: string[]) {
-  const value = getRawCell(row, aliases);
-  return normalizeDate(value);
-}
-
-function normalizeRow(row: Record<string, unknown>) {
-  return {
-    dni: getCell(row, ["dni", "DNI"]),
-    nombres: getCell(row, ["nombres", "nombre", "NOMBRES", "NOMBRE"]),
-    apellidoPaterno: getCell(row, ["apellido_paterno", "apellidos", "APELLIDO_PATERNO", "APELLIDOS"]),
-    apellidoMaterno: getCell(row, ["apellido_materno", "APELLIDO_MATERNO"]),
-    correo: getCell(row, ["correo", "email", "CORREO", "EMAIL"]),
-    telefono: getCell(row, ["telefono", "TELÉFONO", "TELEFONO"]),
-    tipoDiploma: getCell(row, ["tipo_diploma", "tipo", "TIPO_DIPLOMA", "TIPO"]) || "TITULACION",
-    rol: getCell(row, ["rol", "funcion", "participacion", "ROL", "FUNCION", "PARTICIPACION"]),
-    categoria: getCell(row, ["categoria", "CATEGORIA"]),
-    tituloLogro: getCell(row, ["titulo_o_logro", "titulo", "TITULO_O_LOGRO", "TITULO"]),
-    descripcion: getCell(row, ["descripcion", "DESCRIPCION"]),
-    facultad: getCell(row, ["facultad", "FACULTAD"]),
-    escuelaProfesional: getCell(row, ["escuela_profesional", "ESCUELA_PROFESIONAL"]),
-    carrera: getCell(row, ["carrera", "CARRERA"]),
-    modalidad: getCell(row, ["modalidad", "MODALIDAD"]),
-    tema: getCell(row, ["tema", "TEMA"]),
-    fechaEmision: getDateCell(row, ["fecha_emision", "fecha", "FECHA_EMISION", "FECHA"]),
-    fechaEvento: getDateCell(row, ["fecha_evento", "FECHA_EVENTO"]),
-    numeroResolucion: getCell(row, ["numero_resolucion", "resolucion", "NUMERO_RESOLUCION", "RESOLUCION"]),
-    observaciones: getCell(row, ["observaciones", "OBSERVACIONES"])
-  };
-}
 
 function fullName(nombres: string, apellidoPaterno: string, apellidoMaterno?: string) {
   return [nombres, apellidoPaterno, apellidoMaterno].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
@@ -96,7 +19,8 @@ function fullName(nombres: string, apellidoPaterno: string, apellidoMaterno?: st
 
 export async function POST(request: Request) {
   try {
-    const { supabase, user } = await requireAdminRoute();
+    const supabase = getPanelSupabase();
+    const adminId = await resolvePanelAdminId(supabase);
     const formData = await request.formData();
     const file = formData.get("file");
 
@@ -108,16 +32,16 @@ export async function POST(request: Request) {
       return jsonError(400, "Formato inválido. Use .xlsx o .xls.");
     }
 
-    const bytes = await file.arrayBuffer();
-    const workbook = XLSX.read(Buffer.from(bytes), { type: "buffer" });
-    const sheetName = workbook.SheetNames[0];
-
-    if (!sheetName) {
-      return jsonError(400, "El archivo no contiene hojas válidas.");
+    if (file.size > MAX_BULK_FILE_SIZE) {
+      return jsonError(400, "El archivo supera el límite de 10 MB.");
     }
 
-    const sheet = workbook.Sheets[sheetName];
-    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
+    const bytes = await file.arrayBuffer();
+    const rows = readBulkWorkbook(bytes);
+
+    if (!rows) {
+      return jsonError(400, "El archivo no contiene hojas válidas.");
+    }
 
     if (rows.length === 0) {
       return jsonError(400, "El archivo no contiene filas para procesar.");
@@ -131,7 +55,7 @@ export async function POST(request: Request) {
 
     for (let i = 0; i < rows.length; i += 1) {
       try {
-        const normalized = normalizeRow(rows[i]);
+        const normalized = normalizeBulkRow(rows[i]);
         const parsed = diplomaCreateSchema.safeParse(normalized);
 
         if (!parsed.success) {
@@ -176,6 +100,7 @@ export async function POST(request: Request) {
             facultad: asNullable(payload.facultad),
             escuelaProfesional: asNullable(payload.escuelaProfesional),
             tituloLogro: payload.tituloLogro,
+            tema: asNullable(payload.tema),
             fechaEvento: asNullable(payload.fechaEvento),
             fechaEmision: payload.fechaEmision,
             tipoDiploma: payload.tipoDiploma,
@@ -224,7 +149,7 @@ export async function POST(request: Request) {
 
         const { error: diplomaError } = await supabase.from("diplomas").insert({
           persona_id: persona.id,
-          registrado_por: user.id,
+          registrado_por: adminId,
           codigo_diploma: diplomaCode,
           codigo_verificacion: verificationCode,
           tipo_diploma: payload.tipoDiploma,

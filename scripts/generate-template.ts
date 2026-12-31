@@ -1,221 +1,136 @@
 import * as XLSX from "xlsx";
-import * as fs from "node:fs";
 import * as path from "node:path";
 
 /**
- * Genera una plantilla Excel para carga masiva de diplomas
- * La plantilla incluye:
- * - Encabezados con nombres de campos requeridos y opcionales
- * - Ejemplo de fila
- * - Validación de datos
- * - Instrucciones
+ * Genera la plantilla Excel descargable para la carga masiva de diplomas.
+ * La primera hoja (DATOS) contiene encabezados legibles y una fila de ejemplo.
  */
 
 const TEMPLATE_PATH = path.join(process.cwd(), "public/templates/plantilla-diplomas.xlsx");
 
-// Campos de la plantilla
-const requiredFields = [
-  { key: "dni", label: "DNI (*)", description: "Número de documento (8 dígitos)", example: "12345678" },
-  { key: "nombres", label: "Nombres (*)", description: "Nombres completos del beneficiario", example: "Juan Carlos" },
-  { key: "apellido_paterno", label: "Apellido Paterno (*)", description: "Apellido paterno", example: "García" },
-  { key: "tipo_diploma", label: "Tipo de Diploma/Certificado (*)", description: "Ej: DIPLOMA, CERTIFICADO, RECONOCIMIENTO", example: "CERTIFICADO" },
-  { key: "titulo_o_logro", label: "Título o Logro (*)", description: "Título, logro o reconocimiento", example: "Certificado de Participación" },
-  { key: "fecha_emision", label: "Fecha de Emisión (*)", description: "Formato: AAAA-MM-DD", example: "2026-10-21" },
+const headers = [
+  "DNI (*)",
+  "Nombres (*)",
+  "Apellido Paterno (*)",
+  "Apellido Materno",
+  "Correo Electrónico",
+  "Teléfono",
+  "Tipo de Diploma (*)",
+  "Título o Logro (*)",
+  "Descripción",
+  "Rol/Participación",
+  "Categoría",
+  "Facultad",
+  "Escuela Profesional",
+  "Carrera",
+  "Modalidad",
+  "Tema/Evento",
+  "Fecha de Emisión (*)",
+  "Fecha del Evento",
+  "Número de Resolución",
+  "Observaciones"
 ];
 
-const optionalFields = [
-  { key: "apellido_materno", label: "Apellido Materno", description: "Apellido materno (opcional)", example: "López" },
-  { key: "correo", label: "Correo Electrónico", description: "Email del beneficiario", example: "juan@example.com" },
-  { key: "telefono", label: "Teléfono", description: "Número de teléfono", example: "987654321" },
-  { key: "rol", label: "Rol/Participación", description: "Ej: Ponente, Participante, Organizador", example: "Ponente" },
-  { key: "categoria", label: "Categoría", description: "Categoría del reconocimiento", example: "Academico" },
-  { key: "facultad", label: "Facultad", description: "Facultad (si aplica)", example: "Ingeniería" },
-  { key: "escuelaProfesional", label: "Escuela Profesional", description: "Escuela profesional", example: "Ingeniería de Sistemas" },
-  { key: "carrera", label: "Carrera", description: "Carrera o programa", example: "Ingeniería de Software" },
-  { key: "modalidad", label: "Modalidad", description: "Ej: Presencial, Virtual, Semipresencial", example: "Virtual" },
-  { key: "tema", label: "Tema/Evento", description: "Tema del evento o reconocimiento", example: "Congreso de Tecnología" },
-  { key: "fecha_evento", label: "Fecha del Evento", description: "Formato: AAAA-MM-DD", example: "2026-10-20" },
-  { key: "numeroResolucion", label: "Número de Resolución", description: "Número de resolución oficial", example: "R.D. N° 123-2026" },
-  { key: "descripcion", label: "Descripción", description: "Descripción adicional", example: "Por participación activa en el evento" },
-  { key: "observaciones", label: "Observaciones", description: "Observaciones internas", example: "Aprobado por consejo directivo" },
+const exampleRow = [
+  "12345678",
+  "Juan Carlos",
+  "García",
+  "López",
+  "juan.garcia@example.com",
+  "987654321",
+  "CERTIFICADO",
+  "Certificado de Participación en Congreso de Tecnología",
+  "Por participación activa en el evento anual",
+  "Ponente",
+  "Académico",
+  "Ingeniería",
+  "Ingeniería de Sistemas",
+  "Ingeniería de Software",
+  "Virtual",
+  "Inteligencia Artificial y Big Data",
+  "2026-10-21",
+  "2026-10-20",
+  "R.D. N° 123-2026-UC",
+  "Aprobado por consejo académico"
 ];
 
-// Crear workbook
+const instructionsRows = [
+  ["INSTRUCCIONES PARA CARGA MASIVA DE DIPLOMAS"],
+  [],
+  ["1. Complete la hoja DATOS (primera hoja). Elimine o reemplace la fila de ejemplo."],
+  ["2. Columnas obligatorias: dni, nombres, apellido_paterno, tipo_diploma, titulo_o_logro y fecha_emision."],
+  ["3. Fechas: use AAAA-MM-DD (ejemplo: 2026-10-21), DD/MM/AAAA o una fecha válida de Excel."],
+  ["4. El DNI debe tener 8 dígitos; puede escribirse como texto para conservar ceros iniciales."],
+  ["5. Un mismo DNI puede tener varios diplomas; cada fila genera un diploma independiente."],
+  ["6. Tipos sugeridos: DIPLOMA, CERTIFICADO, RECONOCIMIENTO, CONSTANCIA, TITULO."],
+  ["7. Las filas con errores se omiten y se informan al finalizar la carga."],
+  ["8. La hoja CAMPOS lista todas las columnas disponibles y su descripción."],
+  [],
+  ["Consulte la hoja CAMPOS para ver todos los campos opcionales."]
+];
+
+const fields = [
+  ["dni", "SÍ", "Número de documento (8 dígitos)", "12345678"],
+  ["nombres", "SÍ", "Nombres completos del beneficiario", "Juan Carlos"],
+  ["apellido_paterno", "SÍ", "Apellido paterno", "García"],
+  ["apellido_materno", "NO", "Apellido materno", "López"],
+  ["correo", "NO", "Correo electrónico", "juan@example.com"],
+  ["telefono", "NO", "Número de teléfono", "987654321"],
+  ["tipo_diploma", "SÍ", "Tipo: DIPLOMA, CERTIFICADO, RECONOCIMIENTO, CONSTANCIA, TITULO", "CERTIFICADO"],
+  ["titulo_o_logro", "SÍ", "Título, logro o reconocimiento", "Certificado de Participación"],
+  ["descripcion", "NO", "Descripción adicional", "Por participación activa en el evento"],
+  ["rol", "NO", "Rol o participación (Ponente, Participante, Organizador)", "Ponente"],
+  ["categoria", "NO", "Categoría del reconocimiento", "Académico"],
+  ["facultad", "NO", "Facultad", "Ingeniería"],
+  ["escuela_profesional", "NO", "Escuela profesional", "Ingeniería de Sistemas"],
+  ["carrera", "NO", "Carrera o programa", "Ingeniería de Software"],
+  ["modalidad", "NO", "Modalidad (Presencial, Virtual, Semipresencial)", "Virtual"],
+  ["tema", "NO", "Tema del evento o reconocimiento", "Congreso de Tecnología"],
+  ["fecha_emision", "SÍ", "Fecha de emisión (AAAA-MM-DD, DD/MM/AAAA o fecha Excel)", "2026-10-21"],
+  ["fecha_evento", "NO", "Fecha del evento", "2026-10-20"],
+  ["numero_resolucion", "NO", "Número de resolución oficial", "R.D. N° 123-2026-UC"],
+  ["observaciones", "NO", "Observaciones internas", "Aprobado por consejo académico"]
+];
+
 const workbook = XLSX.utils.book_new();
 
-// Hoja de Instrucciones
-const instructionsSheet = XLSX.utils.json_to_sheet([
-  {
-    A: "INSTRUCCIONES PARA CARGA MASIVA DE DIPLOMAS",
-  },
-  {},
-  {
-    A: "1. CAMPO OBLIGATORIOS:",
-    B: "Deben completarse en TODAS las filas",
-  },
-  {
-    A: "   - DNI (8 dígitos)",
-    B: "   - Nombres",
-  },
-  {
-    A: "   - Apellido Paterno",
-    B: "   - Tipo de Diploma",
-  },
-  {
-    A: "   - Título o Logro",
-    B: "   - Fecha de Emisión (AAAA-MM-DD)",
-  },
-  {},
-  {
-    A: "2. FORMATO DE FECHAS:",
-    B: "AAAA-MM-DD (ej: 2026-10-21)",
-  },
-  {
-    A: "   También acepta fechas de Excel válidas",
-  },
-  {},
-  {
-    A: "3. TIPO DE DIPLOMA:",
-    B: "Use valores consistentes como:",
-  },
-  {
-    A: "   - DIPLOMA",
-    B: "   - CERTIFICADO",
-  },
-  {
-    A: "   - RECONOCIMIENTO",
-    B: "   - CONSTANCIA",
-  },
-  {
-    A: "   - TITULO",
-    B: "   - OTRO (especifique)",
-  },
-  {},
-  {
-    A: "4. NOTAS IMPORTANTES:",
-    B: "",
-  },
-  {
-    A: "   - La primera fila de ejemplo DEBE ELIMINARSE antes de cargar",
-    B: "",
-  },
-  {
-    A: "   - El sistema validará todos los datos antes de procesar",
-    B: "",
-  },
-  {
-    A: "   - Las filas con errores se omitirán y se reportarán",
-    B: "",
-  },
-  {
-    A: "   - El DNI debe ser único por persona",
-    B: "",
-  },
-]);
+const dataSheet = XLSX.utils.aoa_to_sheet([headers, exampleRow]);
+dataSheet["!cols"] = [
+  { wch: 12 },
+  { wch: 20 },
+  { wch: 18 },
+  { wch: 18 },
+  { wch: 24 },
+  { wch: 15 },
+  { wch: 22 },
+  { wch: 42 },
+  { wch: 34 },
+  { wch: 18 },
+  { wch: 14 },
+  { wch: 18 },
+  { wch: 24 },
+  { wch: 24 },
+  { wch: 15 },
+  { wch: 30 },
+  { wch: 16 },
+  { wch: 16 },
+  { wch: 24 },
+  { wch: 28 }
+];
+dataSheet["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } }) };
 
-// Hoja de Datos (principal)
-const dataSheet = XLSX.utils.json_to_sheet([
-  // Encabezados
-  {
-    A: "DNI (*)",
-    B: "Nombres (*)",
-    C: "Apellido Paterno (*)",
-    D: "Apellido Materno",
-    E: "Correo Electrónico",
-    F: "Teléfono",
-    G: "Tipo de Diploma (*)",
-    H: "Título o Logro (*)",
-    I: "Descripción",
-    J: "Rol/Participación",
-    K: "Categoría",
-    L: "Facultad",
-    M: "Escuela Profesional",
-    N: "Carrera",
-    O: "Modalidad",
-    P: "Tema/Evento",
-    Q: "Fecha de Emisión (*)",
-    R: "Fecha del Evento",
-    S: "Número de Resolución",
-    T: "Observaciones",
-  },
-  // Fila de ejemplo
-  {
-    A: "12345678",
-    B: "Juan Carlos",
-    C: "García",
-    D: "López",
-    E: "juan.garcia@example.com",
-    F: "987654321",
-    G: "CERTIFICADO",
-    H: "Certificado de Participación en Congreso de Tecnología",
-    I: "Por participación activa en el evento anual",
-    J: "Ponente",
-    K: "Académico",
-    L: "Ingeniería",
-    M: "Ingeniería de Sistemas",
-    N: "Ingeniería de Software",
-    O: "Virtual",
-    P: "Inteligencia Artificial y Big Data",
-    Q: "2026-10-21",
-    R: "2026-10-20",
-    S: "R.D. N° 123-2026-UC",
-    T: "Aprobado por consejo académico",
-  },
-]);
+const instructionsSheet = XLSX.utils.aoa_to_sheet(instructionsRows);
+instructionsSheet["!cols"] = [{ wch: 110 }];
 
-// Hoja de Campos Disponibles (referencia)
-const fieldsSheet = XLSX.utils.json_to_sheet([
-  { A: "CAMPO", B: "REQUERIDO", C: "DESCRIPCIÓN", D: "EJEMPLO" },
-  ...requiredFields.map((f) => ({
-    A: f.key,
-    B: "SÍ",
-    C: f.description,
-    D: f.example,
-  })),
-  ...optionalFields.map((f) => ({
-    A: f.key,
-    B: "NO",
-    C: f.description,
-    D: f.example,
-  })),
+const fieldsSheet = XLSX.utils.aoa_to_sheet([
+  ["CAMPO", "REQUERIDO", "DESCRIPCIÓN", "EJEMPLO"],
+  ...fields
 ]);
+fieldsSheet["!cols"] = [{ wch: 22 }, { wch: 12 }, { wch: 58 }, { wch: 32 }];
 
-// Añadir hojas al workbook
-XLSX.utils.book_append_sheet(workbook, instructionsSheet, "INSTRUCCIONES");
 XLSX.utils.book_append_sheet(workbook, dataSheet, "DATOS");
+XLSX.utils.book_append_sheet(workbook, instructionsSheet, "INSTRUCCIONES");
 XLSX.utils.book_append_sheet(workbook, fieldsSheet, "CAMPOS");
 
-// Estilos
-const ws = workbook.Sheets["DATOS"];
-
-// Congelar primera fila
-ws["!freeze"] = { x: 0, y: 1, width: 1, height: 1 };
-
-// Ancho de columnas
-ws["!cols"] = [
-  { wch: 12 }, // DNI
-  { wch: 20 }, // Nombres
-  { wch: 18 }, // Apellido Paterno
-  { wch: 18 }, // Apellido Materno
-  { wch: 20 }, // Correo
-  { wch: 15 }, // Teléfono
-  { wch: 18 }, // Tipo de Diploma
-  { wch: 30 }, // Título o Logro
-  { wch: 25 }, // Descripción
-  { wch: 20 }, // Rol
-  { wch: 15 }, // Categoría
-  { wch: 18 }, // Facultad
-  { wch: 20 }, // Escuela Profesional
-  { wch: 18 }, // Carrera
-  { wch: 15 }, // Modalidad
-  { wch: 20 }, // Tema
-  { wch: 15 }, // Fecha Emisión
-  { wch: 15 }, // Fecha Evento
-  { wch: 20 }, // Número Resolución
-  { wch: 25 }, // Observaciones
-];
-
-// Guardar archivo
 XLSX.writeFile(workbook, TEMPLATE_PATH);
-
 console.log(`✅ Plantilla Excel generada en: ${TEMPLATE_PATH}`);

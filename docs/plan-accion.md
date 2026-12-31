@@ -21,3 +21,23 @@
 - Añadir auditoría de cambios administrativos y una política de copias de seguridad.
 - Considerar paginación por cursor si el volumen de datos crece mucho.
 - Añadir límites de tamaño y cantidad de filas en carga masiva para proteger memoria y duración de funciones serverless.
+
+
+## Iteración 2026-12-31 — Panel abierto y documentación
+
+### Implementado
+
+- Acceso directo al panel en `/panel` sin usuario/contraseña; `/`, `/login` y `/dashboard` redirigen a `/panel`.
+- Backend del panel usando `SUPABASE_SERVICE_ROLE_KEY` solo en servidor; `registrado_por` resuelto por `PANEL_ADMIN_ID` o primer administrador activo.
+- Eliminado el flujo de login (páginas/API/clientes de sesión) y simplificado `proxy.ts` a cabeceras de seguridad.
+- Correcciones críticas de verificación, estadísticas, plantilla Excel, parser, fechas, tema DOCX, PATCH de persona, anulación, rate limiting y UI PDF.
+- Dependencias actualizadas (Next 16.5.3, React 19.3.1, SheetJS 0.20.3); `npm audit` sin vulnerabilidades.
+- Pruebas: 11 unitarias/integración + SQL/RLS en PostgreSQL local + E2E Playwright de Next.js y ProyectoDiplomas.
+- Documentación: arquitectura/diseño/flujo, levantamiento/calidad, estado Git/despliegue, seguridad y requerimientos actualizados.
+
+### Pendiente
+
+- Crear proyecto Supabase nuevo y aplicar SQL/migraciones.
+- Configurar variables de entorno (incluida `SUPABASE_SERVICE_ROLE_KEY`) en local y Vercel.
+- Commit/push de los cambios y corregir la vinculación del proyecto Vercel (el dominio actual `generador-de-diplomas.vercel.app` sirve otra aplicación).
+- Definir protección adicional del panel abierto (Basic Auth de hosting, VPN o reactivar Auth).

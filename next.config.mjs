@@ -28,9 +28,6 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  experimental: {
-    useTypeScriptCli: false
-  },
   outputFileTracingIncludes: {
     "/api/diplomas": ["./templates/diploma-template.docx"],
     "/api/diplomas/masivo": ["./templates/diploma-template.docx"]

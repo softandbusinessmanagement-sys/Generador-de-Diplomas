@@ -17,7 +17,7 @@ function getClientIp(request: Request) {
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const rate = enforceRateLimit(`verify:${ip}`, 20, 60_000);
+  const rate = await enforceRateLimit(`verify:${ip}`, 20, 60_000);
 
   if (!rate.allowed) {
     return jsonError(429, "Demasiadas consultas. Intente nuevamente en un minuto.");

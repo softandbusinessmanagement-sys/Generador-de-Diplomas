@@ -3,22 +3,8 @@ import { getSupabaseEnv } from "@/lib/supabase/config";
 
 const RATE_LIMIT_TABLE = "rate_limits";
 
-// Inicializar tabla de rate limiting (se ejecuta una vez)
-async function initRateLimitTable() {
-  const { url, anonKey } = getSupabaseEnv();
-  const supabase = createClient(url, anonKey);
-  
-  const { error } = await supabase
-    .from(RATE_LIMIT_TABLE)
-    .select("1")
-    .limit(1);
-  
-  // Si la tabla no existe, se creará automáticamente en Supabase
-  // (no es necesario crearla manualmente con el cliente anon)
-}
-
-// Llamar una vez al inicio
-initRateLimitTable().catch(() => {});
+// Respaldo en memoria por proceso. Se usa únicamente si Supabase falla.
+const memoryBuckets = new Map<string, { count: number; resetAt: number }>();
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -26,25 +12,59 @@ export interface RateLimitResult {
   resetAt: number;
 }
 
+function memoryRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+  now: number
+): RateLimitResult {
+  // Limpieza acotada para evitar crecimiento indefinido del mapa.
+  if (memoryBuckets.size > 1000) {
+    for (const [bucketKey, bucket] of memoryBuckets) {
+      if (bucket.resetAt <= now) {
+        memoryBuckets.delete(bucketKey);
+      }
+    }
+  }
+
+  const current = memoryBuckets.get(key);
+
+  if (!current || current.resetAt <= now) {
+    const resetAt = now + windowMs;
+    memoryBuckets.set(key, { count: 1, resetAt });
+    return { allowed: true, remaining: limit - 1, resetAt };
+  }
+
+  if (current.count >= limit) {
+    return { allowed: false, remaining: 0, resetAt: current.resetAt };
+  }
+
+  current.count += 1;
+  return {
+    allowed: true,
+    remaining: limit - current.count,
+    resetAt: current.resetAt
+  };
+}
+
 /**
- * Aplica rate limiting usando Supabase como almacenamiento persistente
- * @param key - Clave única (ej: `verify:${ip}`)
- * @param limit - Número máximo de solicitudes
- * @param windowMs - Ventana de tiempo en milisegundos
- * @returns Result con allowed, remaining y resetAt
+ * Aplica rate limiting usando Supabase como almacenamiento persistente y
+ * memoria del proceso como respaldo si la consulta falla.
  */
 export async function enforceRateLimit(
   key: string,
   limit: number,
   windowMs: number
 ): Promise<RateLimitResult> {
-  const { url, anonKey } = getSupabaseEnv();
-  const supabase = createClient(url, anonKey);
   const now = Date.now();
   const windowStart = now - windowMs;
 
   try {
-    // Contar solicitudes en la ventana de tiempo
+    const { url, anonKey } = getSupabaseEnv();
+    const supabase = createClient(url, anonKey, {
+      auth: { persistSession: false }
+    });
+
     const { count, error: countError } = await supabase
       .from(RATE_LIMIT_TABLE)
       .select("*", { count: "exact", head: true })
@@ -52,72 +72,28 @@ export async function enforceRateLimit(
       .gte("created_at", new Date(windowStart).toISOString());
 
     if (countError) {
-      // Fallback a memoria si Supabase falla
-      const memoryBucket = new Map<string, { count: number; resetAt: number }>();
-      const current = memoryBucket.get(key);
-      
-      if (!current || current.resetAt <= now) {
-        memoryBucket.set(key, { count: 1, resetAt: now + windowMs });
-        return { allowed: true, remaining: limit - 1, resetAt: now + windowMs };
-      }
-
-      if (current.count >= limit) {
-        return { allowed: false, remaining: 0, resetAt: current.resetAt };
-      }
-
-      current.count += 1;
-      memoryBucket.set(key, current);
-      return { allowed: true, remaining: limit - current.count, resetAt: current.resetAt };
+      return memoryRateLimit(key, limit, windowMs, now);
     }
 
     const currentCount = count ?? 0;
-
     if (currentCount >= limit) {
       return { allowed: false, remaining: 0, resetAt: now + windowMs };
     }
 
-    // Registrar la solicitud
     const { error: insertError } = await supabase
       .from(RATE_LIMIT_TABLE)
-      .insert({
-        key,
-        created_at: new Date().toISOString(),
-      });
+      .insert({ key, created_at: new Date().toISOString() });
 
     if (insertError) {
-      // Fallback a memoria
-      const memoryBucket = new Map<string, { count: number; resetAt: number }>();
-      const current = memoryBucket.get(key);
-      const newCount = (current?.count ?? 0) + 1;
-      memoryBucket.set(key, { count: newCount, resetAt: now + windowMs });
-      return { 
-        allowed: newCount <= limit, 
-        remaining: Math.max(0, limit - newCount), 
-        resetAt: now + windowMs 
-      };
+      return memoryRateLimit(key, limit, windowMs, now);
     }
 
     return {
       allowed: true,
-      remaining: limit - currentCount - 1,
-      resetAt: now + windowMs,
+      remaining: Math.max(0, limit - currentCount - 1),
+      resetAt: now + windowMs
     };
   } catch {
-    // Fallback a implementación en memoria si todo falla
-    const memoryBucket = new Map<string, { count: number; resetAt: number }>();
-    const current = memoryBucket.get(key);
-
-    if (!current || current.resetAt <= now) {
-      memoryBucket.set(key, { count: 1, resetAt: now + windowMs });
-      return { allowed: true, remaining: limit - 1, resetAt: now + windowMs };
-    }
-
-    if (current.count >= limit) {
-      return { allowed: false, remaining: 0, resetAt: current.resetAt };
-    }
-
-    current.count += 1;
-    memoryBucket.set(key, current);
-    return { allowed: true, remaining: limit - current.count, resetAt: current.resetAt };
+    return memoryRateLimit(key, limit, windowMs, now);
   }
 }

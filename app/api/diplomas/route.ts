@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildUniqueDiplomaCode, buildUniqueVerificationCode } from "@/lib/diploma-code";
-import { requireAdminRoute } from "@/lib/auth";
+import { getPanelSupabase, resolvePanelAdminId } from "@/lib/panel";
 import { handleRouteError, jsonError } from "@/lib/http";
 import {
   asNullable,
@@ -40,7 +40,7 @@ function fullName(nombres: string, apellidoPaterno: string, apellidoMaterno?: st
 
 export async function GET(request: Request) {
   try {
-    const { supabase } = await requireAdminRoute();
+    const supabase = getPanelSupabase();
     const { searchParams } = new URL(request.url);
     const query = (searchParams.get("q") ?? "").trim().slice(0, 100);
     const requestedPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
@@ -84,7 +84,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { supabase, user } = await requireAdminRoute();
+    const supabase = getPanelSupabase();
+    const adminId = await resolvePanelAdminId(supabase);
     const body = await request.json();
     const normalizedBody = normalizeDiplomaInput(body);
     const parsed = diplomaCreateSchema.safeParse(normalizedBody);
@@ -129,6 +130,7 @@ export async function POST(request: Request) {
         facultad: asNullable(payload.facultad),
         escuelaProfesional: asNullable(payload.escuelaProfesional),
         tituloLogro: payload.tituloLogro,
+        tema: asNullable(payload.tema),
         fechaEvento: asNullable(payload.fechaEvento),
         fechaEmision: payload.fechaEmision,
         tipoDiploma: payload.tipoDiploma,
@@ -181,7 +183,7 @@ export async function POST(request: Request) {
       .from("diplomas")
       .insert({
         persona_id: persona.id,
-        registrado_por: user.id,
+        registrado_por: adminId,
         codigo_diploma: diplomaCode,
         codigo_verificacion: verificationCode,
         tipo_diploma: payload.tipoDiploma,

@@ -1,13 +1,14 @@
 import { VerifyClient } from "@/app/verificar/verify-client";
 
-export default function VerifyPage({
+export default async function VerifyPage({
   searchParams
 }: {
-  searchParams?: {
+  searchParams?: Promise<{
     token?: string;
     dni?: string;
-  };
+  }>;
 }) {
-  const initialQuery = searchParams?.token ?? searchParams?.dni ?? "";
+  const params = (await searchParams) ?? {};
+  const initialQuery = params.token ?? params.dni ?? "";
   return <VerifyClient initialQuery={initialQuery} />;
 }

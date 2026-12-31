@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ApiRouteError } from "@/lib/auth";
+import { ApiRouteError } from "@/lib/errors";
 
 export function jsonError(status: number, message: string) {
   return NextResponse.json({ error: message }, { status });

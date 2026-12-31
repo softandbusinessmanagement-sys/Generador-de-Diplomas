@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdminRoute } from "@/lib/auth";
+import { getPanelSupabase } from "@/lib/panel";
 import { handleRouteError, jsonError } from "@/lib/http";
 import { getDiplomaBucket } from "@/lib/storage";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { supabase } = await requireAdminRoute();
+    const supabase = getPanelSupabase();
 
     const { data: diploma, error } = await supabase
       .from("diplomas")

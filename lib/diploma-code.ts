@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Genera un código de diploma único
@@ -23,7 +24,7 @@ export function buildVerificationCode() {
  * @param supabase - Cliente de Supabase
  * @returns Código de diploma único
  */
-export async function buildUniqueDiplomaCode(supabase: any) {
+export async function buildUniqueDiplomaCode(supabase: SupabaseClient) {
   let attempts = 0;
   const maxAttempts = 10;
   
@@ -55,7 +56,7 @@ export async function buildUniqueDiplomaCode(supabase: any) {
  * @param supabase - Cliente de Supabase
  * @returns Código de verificación único
  */
-export async function buildUniqueVerificationCode(supabase: any) {
+export async function buildUniqueVerificationCode(supabase: SupabaseClient) {
   let attempts = 0;
   const maxAttempts = 10;
   

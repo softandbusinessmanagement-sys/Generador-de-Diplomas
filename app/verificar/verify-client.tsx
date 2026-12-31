@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type VerifyResult = {
   codigoDiploma: string;
@@ -28,7 +28,7 @@ export function VerifyClient({ initialQuery }: { initialQuery?: string }) {
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function verify(input: string) {
+  const verify = useCallback(async (input: string) => {
     setLoading(true);
     setError(null);
     setResult(null);
@@ -48,7 +48,7 @@ export function VerifyClient({ initialQuery }: { initialQuery?: string }) {
 
     setResult(payload as VerifyResult);
     setLoading(false);
-  }
+  }, []);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,10 +60,15 @@ export function VerifyClient({ initialQuery }: { initialQuery?: string }) {
   }
 
   useEffect(() => {
-    if (initialQuery) {
-      void verify(initialQuery);
+    if (!initialQuery) {
+      return;
     }
-  }, [initialQuery]);
+    // Diferir la verificación automática evita setState síncrono dentro del efecto.
+    const timer = window.setTimeout(() => {
+      void verify(initialQuery);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialQuery, verify]);
 
   return (
     <main className="container grid" style={{ gap: "1rem", maxWidth: 840 }}>

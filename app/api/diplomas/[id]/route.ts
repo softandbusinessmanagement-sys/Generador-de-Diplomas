@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdminRoute } from "@/lib/auth";
+import { getPanelSupabase } from "@/lib/panel";
 import { asNullable, diplomaUpdateSchema } from "@/lib/validation";
 import { handleRouteError, jsonError } from "@/lib/http";
 
@@ -12,7 +12,7 @@ function fullName(nombres: string, apellidoPaterno: string, apellidoMaterno?: st
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { supabase } = await requireAdminRoute();
+    const supabase = getPanelSupabase();
     const body = await request.json();
     const parsed = diplomaUpdateSchema.safeParse(body);
 
@@ -44,7 +44,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (personaFields) {
       const { data: currentPersona, error: personaError } = await supabase
         .from("personas")
-        .select("nombres, apellido_paterno, apellido_materno")
+        .select("id, dni, nombres, apellido_paterno, apellido_materno")
         .eq("id", current.persona_id)
         .single();
 
@@ -56,21 +56,37 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       const apellidoPaterno = payload.apellidoPaterno ?? currentPersona.apellido_paterno;
       const apellidoMaterno = payload.apellidoMaterno ?? currentPersona.apellido_materno;
 
-      const { error: updatePersonaError } = await supabase
-        .from("personas")
-        .update({
-          dni: payload.dni,
-          nombres,
-          apellido_paterno: apellidoPaterno,
-          apellido_materno: asNullable(apellidoMaterno ?? undefined),
-          nombre_completo: fullName(nombres, apellidoPaterno, apellidoMaterno),
-          correo: asNullable(payload.correo),
-          telefono: asNullable(payload.telefono)
-        })
-        .eq("id", current.persona_id);
+      // Solo actualizar los campos enviados para no borrar datos existentes.
+      const personaUpdate: Record<string, string | null> = {};
+      if (payload.dni !== undefined) personaUpdate.dni = payload.dni;
+      if (payload.nombres !== undefined) personaUpdate.nombres = payload.nombres;
+      if (payload.apellidoPaterno !== undefined) personaUpdate.apellido_paterno = payload.apellidoPaterno;
+      if (payload.apellidoMaterno !== undefined) {
+        personaUpdate.apellido_materno = asNullable(payload.apellidoMaterno);
+      }
+      if (payload.correo !== undefined) personaUpdate.correo = asNullable(payload.correo);
+      if (payload.telefono !== undefined) personaUpdate.telefono = asNullable(payload.telefono);
 
-      if (updatePersonaError) {
-        return jsonError(500, "No se pudo actualizar la persona.");
+      if (
+        payload.nombres !== undefined ||
+        payload.apellidoPaterno !== undefined ||
+        payload.apellidoMaterno !== undefined
+      ) {
+        personaUpdate.nombre_completo = fullName(nombres, apellidoPaterno, apellidoMaterno);
+      }
+
+      if (Object.keys(personaUpdate).length > 0) {
+        const { error: updatePersonaError } = await supabase
+          .from("personas")
+          .update(personaUpdate)
+          .eq("id", current.persona_id);
+
+        if (updatePersonaError) {
+          if (updatePersonaError.code === "23505") {
+            return jsonError(409, "Ya existe una persona registrada con ese DNI.");
+          }
+          return jsonError(500, "No se pudo actualizar la persona.");
+        }
       }
     }
 
@@ -112,11 +128,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { supabase } = await requireAdminRoute();
-    const { error } = await supabase.from("diplomas").update({ estado: "anulado" }).eq("id", id);
+    const supabase = getPanelSupabase();
+    const { data, error } = await supabase
+      .from("diplomas")
+      .update({ estado: "anulado" })
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
 
     if (error) {
       return jsonError(500, "No se pudo anular el diploma.");
+    }
+
+    if (!data) {
+      return jsonError(404, "Diploma no encontrado.");
     }
 
     return NextResponse.json({ message: "Diploma anulado correctamente." });

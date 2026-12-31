@@ -1,48 +1,18 @@
-# Arquitectura objetivo (Next.js + Supabase + Vercel)
+# Arquitectura actual (resumen)
 
-## 1. Principios
+La documentación completa de arquitectura, diseño y flujo de trabajo está en:
 
-- **Serverless-first:** lógica backend en Route Handlers de Next.js.
-- **Security by default:** RLS, RBAC y validación robusta en todos los endpoints.
-- **Datos sensibles en servidor:** sin exponer llaves privadas ni consultas directas privilegiadas en frontend.
-- **Separación de responsabilidades:** UI, capa API, capa de acceso a datos y políticas SQL.
+- **[ARQUITECTURA_Y_DISENO.md](ARQUITECTURA_Y_DISENO.md)**
 
-## 2. Componentes
+Resumen:
 
-1. **Frontend (Next.js App Router)**
-   - Landing pública
-   - Login administrativo
-   - Dashboard administrativo
-   - Verificación pública
-
-2. **API (Route Handlers)**
-   - `/api/diplomas` (CRUD operativo)
-   - `/api/diplomas/masivo` (carga por lote)
-   - `/api/stats` (métricas)
-   - `/api/verify` (consulta pública segura)
-   - `/api/auth/logout` (sesión)
-
-3. **Supabase**
-   - Auth (identidad y sesiones)
-   - PostgreSQL (datos de negocio)
-   - RLS + políticas por rol
-
-4. **Vercel**
-   - Hosting frontend + serverless functions
-   - Variables de entorno por ambiente
-   - TLS y edge delivery
-
-## 3. Flujo principal
-
-1. Admin inicia sesión con Supabase Auth.
-2. Dashboard usa rutas internas de Next.js.
-3. API valida payload con Zod.
-4. Operaciones SQL pasan por políticas RLS.
-5. Verificación pública usa función SQL acotada (`verify_diploma`) para evitar exposición masiva.
-
-## 4. Estrategia de migración aplicada
-
-1. Eliminación de backend Python/FastAPI y frontend estático legado.
-2. Consolidación en monorepo Next.js.
-3. Definición de schema SQL inicial y políticas RLS.
-4. Incorporación de controles de seguridad de aplicación y despliegue.
+- **Frontend/Backend:** Next.js 16 (App Router + Route Handlers), TypeScript, React 19.
+- **Datos y archivos:** Supabase PostgreSQL (RLS, RPC) + Storage privado `diplomas`.
+- **Acceso al panel:** directo por URL única `/panel`, sin login (modo temporal solicitado).
+  - El backend usa `SUPABASE_SERVICE_ROLE_KEY` solo del lado servidor.
+  - `registrado_por` se resuelve con `PANEL_ADMIN_ID` o el primer administrador activo.
+- **Rutas:** `/` → `/panel`; `/login` y `/dashboard` → `/panel`; `/verificar` pública.
+- **Generación:** DOCX con plantilla + docxtemplater; PDF con pdf-lib + QR; carga masiva con SheetJS.
+- **Verificación pública:** RPC `verify_diploma` (solo datos públicos, excluye anulados) + rate limiting.
+- **Despliegue:** Vercel (proyecto vinculado en `.vercel/repo.json`; ver estado en `ESTADO_GIT_Y_DESPLIEGUE.md`).
+- **Migración histórica:** la versión FastAPI/PostgreSQL anterior quedó obsoleta y sus servicios en la nube están caídos.

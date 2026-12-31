@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 type DiplomaItem = {
   id: string;
@@ -47,7 +46,6 @@ function readMessage(payload: unknown, fallback: string) {
 }
 
 export function DashboardClient() {
-  const router = useRouter();
   const [items, setItems] = useState<DiplomaItem[]>([]);
   const [stats, setStats] = useState<Stats>(EMPTY_STATS);
   const [search, setSearch] = useState("");
@@ -166,6 +164,10 @@ export function DashboardClient() {
     window.open(`/api/diplomas/${item.id}/docx`, "_blank", "noopener,noreferrer");
   }
 
+  function handleDownloadPdf(item: DiplomaItem) {
+    window.open(`/api/diplomas/${item.id}/pdf`, "_blank", "noopener,noreferrer");
+  }
+
   async function handleBulkUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -206,20 +208,11 @@ export function DashboardClient() {
     await refreshAll();
   }
 
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/login");
-    router.refresh();
-  }
-
   return (
     <section className="grid" style={{ gap: "1rem" }}>
       <div className="row">
         <button className="button secondary" onClick={() => void refreshAll()} type="button">
           Actualizar datos
-        </button>
-        <button className="button secondary" onClick={handleLogout} type="button">
-          Cerrar sesión
         </button>
       </div>
 
@@ -418,6 +411,14 @@ export function DashboardClient() {
                           type="button"
                         >
                           DOCX
+                        </button>
+                        <button
+                          className="button secondary"
+                          disabled={!item.hasPdf}
+                          onClick={() => void handleDownloadPdf(item)}
+                          type="button"
+                        >
+                          PDF
                         </button>
                         <button className="button danger" onClick={() => void handleCancel(item.id)} type="button">
                           Anular

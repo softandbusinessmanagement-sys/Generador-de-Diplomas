@@ -28,6 +28,7 @@ export function buildTemplateData(payload: {
   facultad?: string | null;
   escuelaProfesional?: string | null;
   tituloLogro: string;
+  tema?: string | null;
   fechaEvento?: string | null;
   fechaEmision: string;
   tipoDiploma: string;
@@ -43,7 +44,7 @@ export function buildTemplateData(payload: {
     "Apellido Materno": payload.apellidoMaterno ?? "",
     Facultad: payload.facultad ?? "",
     "Escuela profesional": payload.escuelaProfesional ?? "",
-    Tema: payload.tituloLogro,
+    Tema: payload.tema ?? payload.tituloLogro,
     "Fecha de evento": formatDateForDiploma(payload.fechaEvento ?? payload.fechaEmision),
     "Fecha de emisión": formatDateForDiploma(payload.fechaEmision)
   };

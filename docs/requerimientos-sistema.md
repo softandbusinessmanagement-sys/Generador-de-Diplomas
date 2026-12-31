@@ -1,43 +1,49 @@
-# Requerimientos del sistema migrado
+# Requerimientos del sistema (actualizado 2026-12-31)
+
+> Levantamiento detallado y criterios de aceptación en `docs/LEVANTAMIENTO_Y_CALIDAD.md`.
 
 ## 1. Requerimientos funcionales
 
-| ID | Requerimiento | Prioridad |
-|---|---|---|
-| RF-001 | Autenticación de administradores con Supabase Auth | Alta |
-| RF-002 | Registro individual de diplomas con validación de datos | Alta |
-| RF-003 | Carga masiva desde Excel (`.xlsx`, `.xls`) | Alta |
-| RF-004 | Verificación pública por DNI o token de verificación | Alta |
-| RF-005 | Panel administrativo con listado, búsqueda y anulación de diplomas | Alta |
-| RF-006 | Estadísticas de diplomas por estado | Media |
-| RF-007 | Gestión de roles administrativos (principal/secundario) | Media |
-| RF-008 | API interna segura en Route Handlers de Next.js | Alta |
+| ID | Requerimiento | Prioridad | Estado |
+|---|---|---|---|
+| RF-001 | Acceso directo al panel mediante dirección única `/panel`, sin usuario/contraseña | Alta | Implementado |
+| RF-002 | Redirigir `/`, `/login` y `/dashboard` a `/panel` | Alta | Implementado |
+| RF-003 | Registro individual de diplomas con validación de datos | Alta | Implementado |
+| RF-004 | Carga masiva desde Excel (`.xlsx`, `.xls`) con reporte de errores por fila | Alta | Implementado |
+| RF-005 | Generación de DOCX desde plantilla institucional y PDF con QR | Alta | Implementado |
+| RF-006 | Verificación pública por DNI o token de verificación | Alta | Implementado |
+| RF-007 | Listado paginado, búsqueda (DNI, nombre, código, título) y anulación | Alta | Implementado |
+| RF-008 | Estadísticas de diplomas por estado | Media | Implementado |
+| RF-009 | Descarga de DOCX/PDF y plantilla Excel | Alta | Implementado |
+| RF-010 | Actualización parcial de diploma/persona vía API | Media | Implementado |
+| RF-011 | Autenticación de administradores con Supabase Auth | Media | Deshabilitada temporalmente |
 
 ## 2. Requerimientos no funcionales
 
 | ID | Requerimiento | Prioridad |
 |---|---|---|
 | RNF-001 | Despliegue serverless en Vercel | Alta |
-| RNF-002 | Persistencia en Supabase PostgreSQL con RLS | Alta |
-| RNF-003 | Seguridad OWASP base (validación, manejo de errores, controles de acceso) | Alta |
+| RNF-002 | Persistencia en Supabase PostgreSQL con RLS y Storage privado | Alta |
+| RNF-003 | Validación y manejo de errores sin filtrar información sensible | Alta |
 | RNF-004 | Tiempo de respuesta objetivo < 2s en consultas críticas | Alta |
-| RNF-005 | Disponibilidad esperada basada en SLA Free Tier de Vercel/Supabase | Media |
-| RNF-006 | Escalabilidad horizontal por arquitectura stateless | Media |
-| RNF-007 | Trazabilidad de cambios con `created_at/updated_at` | Alta |
+| RNF-005 | Escalabilidad horizontal por arquitectura stateless | Media |
+| RNF-006 | Trazabilidad de cambios con `created_at`/`updated_at` | Alta |
+| RNF-007 | Pruebas automatizadas y build reproducible | Alta |
+| RNF-008 | Secretos solo en variables de entorno | Alta |
 
-## 3. Requerimientos de base de datos
+## 3. Base de datos
 
-1. Tablas base: `personas`, `diplomas`, `administradores`.
-2. Integración estricta con `auth.users` para identidad.
-3. Índices por `dni`, `codigo_verificacion`, `fecha_emision` y `estado`.
-4. Trigger para mantenimiento automático de `updated_at`.
-5. RLS habilitado con políticas basadas en rol administrativo activo.
-6. Función segura `verify_diploma` para exponer únicamente campos públicos de verificación.
+1. Tablas: `personas`, `diplomas`, `administradores`, `rate_limits`.
+2. Relación `administradores.id → auth.users.id`; `diplomas.registrado_por → administradores.id`.
+3. Índices por `dni`, `codigo_verificacion`, `fecha_emision`, `estado`.
+4. Trigger `updated_at`.
+5. RLS habilitado; bucket privado `diplomas`.
+6. Funciones `verify_diploma` y `get_admin_diplomas_page`.
 
-## 4. Requerimientos de seguridad de información
+## 4. Seguridad de la información
 
-1. Secretos exclusivamente en variables de entorno (no hardcode).
-2. API con validación de entrada fuerte (Zod) y respuestas sin filtración técnica sensible.
-3. Rate limiting en endpoint público de verificación.
-4. Headers de seguridad (CSP, X-Frame-Options, Referrer-Policy, etc.).
-5. Código cliente minificado en producción y source maps deshabilitados.
+1. Service role solo en servidor para el panel abierto.
+2. Clave pública/anon solo para verificación y rate limiting.
+3. Rate limiting en verificación pública.
+4. Cabeceras de seguridad HTTP.
+5. Rotar credenciales históricas expuestas en respaldos.

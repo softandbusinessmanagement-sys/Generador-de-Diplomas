@@ -1,33 +1,38 @@
 # Seguridad y protección de datos
 
-## 1. Controles implementados en aplicación
+## 1. Estado actual del acceso
 
-1. **Autenticación y sesión:** Supabase Auth.
-2. **Autorización por rol:** validación de `administradores` activos (principal/secundario).
-3. **Validación de entradas:** Zod en todos los endpoints sensibles.
-4. **Errores controlados:** respuestas genéricas para no filtrar detalles internos.
-5. **Rate limiting:** aplicado en endpoint público `/api/verify`.
-6. **Hardening HTTP:** CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- **Panel administrativo `/panel`:** acceso directo sin autenticación (requerimiento temporal). Cualquiera con la URL puede registrar, descargar, editar o anular diplomas.
+- **Backend:** usa `SUPABASE_SERVICE_ROLE_KEY` únicamente en Route Handlers del servidor (`lib/supabase/admin.ts`, `server-only`), lo que permite operar con Supabase sin sesión de usuario.
+- **Verificación pública `/verificar`:** abierta; usa la clave pública (`anon`) y la función SQL `verify_diploma`.
+- **Supabase Auth:** el login fue retirado del flujo de la aplicación. La tabla `public.administradores` se conserva para integridad de `registrado_por`.
 
-## 2. Controles implementados en base de datos
+## 2. Controles implementados
 
-1. **RLS habilitado** en `personas`, `diplomas`, `administradores`.
-2. **Políticas restrictivas** para operaciones solo por administradores activos.
-3. **Función SQL de verificación pública** con datos mínimos y `SECURITY DEFINER`.
-4. **Índices y constraints** para integridad y rendimiento.
+1. **Validación de entradas:** Zod en todos los endpoints sensibles y validación de fechas reales.
+2. **Errores controlados:** mensajes genéricos; sin filtrar detalles internos.
+3. **Rate limiting:** 20 solicitudes/minuto por IP en `/api/verify`.
+4. **Cabeceras HTTP:** CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS.
+5. **RLS en PostgreSQL y Storage:** políticas restrictivas para `anon`/`authenticated`; el panel usa service role en servidor.
+6. **RPC de verificación:** `verify_diploma` es `SECURITY DEFINER`, devuelve solo campos públicos y excluye anulados.
+7. **Secretos:** `.env.local` ignorado por Git; `service_role` nunca en `NEXT_PUBLIC_*`.
+8. **Carga de archivos:** extensión y tamaño máximo (10 MB) validados en servidor.
+9. **Dependencias:** Next.js 16.5.3, React 19, SheetJS 0.20.3; `npm audit --omit=dev` sin vulnerabilidades.
 
-## 3. Estrategia de “ofuscación” para despliegue Vercel
+## 3. Riesgos del modo sin login y recomendaciones
 
-No existe ofuscación absoluta en aplicaciones web (el cliente siempre recibe JS). Se aplicó la estrategia correcta en producción:
+| Riesgo | Mitigación recomendada |
+|---|---|
+| Acceso público al panel | Proteger `/panel` y `/api/diplomas*`, `/api/stats` con Basic Auth en el hosting, VPN/allowlist o reactivar Supabase Auth. |
+| `service_role` con privilegios totales | Mantenerla solo en el servidor, rotarla si se filtra y limitar quién accede a variables de entorno. |
+| Sin trazabilidad de acciones | Añadir auditoría (crear/editar/anular/carga masiva) con fecha y actor. |
+| `rate_limits` accesible por anon | Mover el registro a una RPC `SECURITY DEFINER` o restringir políticas. |
+| Credenciales antiguas filtradas en respaldos | Rotar contraseñas/secretos de Supabase y `SECRET_KEY` de versiones anteriores. |
 
-1. Minificación de bundles de frontend (pipeline de Next.js).
-2. `productionBrowserSourceMaps: false` para evitar exposición de código fuente legible.
-3. Lógica crítica de negocio mantenida server-side en Route Handlers.
-4. Secretos fuera del cliente y fuera del repositorio.
+## 4. Estrategia de despliegue seguro (recomendada)
 
-## 4. Recomendaciones adicionales para producción
-
-1. Activar MFA para administradores principales.
-2. Definir backups y retención en Supabase.
-3. Integrar monitoreo/alertas (Sentry u observabilidad equivalente).
-4. Activar auditoría de acciones críticas (crear/editar/anular/carga masiva).
+1. Mantener `productionBrowserSourceMaps: false` y minificación de Next.js.
+2. Lógica de negocio y claves privadas solo del lado servidor.
+3. Configurar variables de entorno por ambiente en Vercel.
+4. Activar monitoreo/alertas y respaldos de Supabase.
+5. Reactivar autenticación cuando termine la etapa de acceso directo.
