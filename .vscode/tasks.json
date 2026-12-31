@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Diplomas: verificar proyecto",
+      "type": "shell",
+      "command": "bash scripts/verificar-proyecto.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Diplomas: verificar y hacer push a GitHub",
+      "type": "shell",
+      "command": "bash scripts/verificar-proyecto.sh --push",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Diplomas: push a GitHub",
+      "type": "shell",
+      "command": "git push origin main",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}
