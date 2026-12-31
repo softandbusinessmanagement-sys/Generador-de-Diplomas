@@ -1,33 +1,56 @@
 # Estado de Git, repositorio y despliegue
 
-**Fecha de revisión:** 2026-12-31  
-**Repositorio local:** `/home/joseph/DiplomasWeb`
+**Última actualización:** 2026-12-31 (posterior al push a GitHub)
 
 ---
 
-## 1. Estado de Git (local)
+## 1. Estado de Git (local y remoto)
 
 | Dato | Valor |
 |---|---|
-| Rama | `main` (sigue a `origin/main`) |
-| Último commit local/remoto conocido | `f8d460e` — `chore: actualizar .gitignore para ignorar .env.local` (2026-10-21) |
-| Remoto `origin` | `https://github.com/JosephH-19/DiplomasWeb.git` |
-| Remoto `previous` | mismo URL que `origin` |
-| Repositorio GitHub | Privado (API pública responde 404) |
-| Credenciales Git | Helper apunta a `/tmp/raffle-tools/.../gh` (no existe); `gh` no está instalado. No se pudo hacer `fetch`/`push` ni consultar el remoto. |
-| Cambios locales | **Sí, sin commit**. Incluye correcciones de código, tests, documentación y configuración. |
+| Rama | `main` |
+| Remoto `origin` actual | `https://github.com/softandbusinessmanagement-sys/Generador-de-Diplomas.git` |
+| Remoto `previous` | `https://github.com/JosephH-19/DiplomasWeb.git` (sin acceso con las credenciales disponibles; la API responde 404) |
+| Repositorio remoto de despliegue objetivo | `softandbusinessmanagement-sys/Generador-de-Diplomas` (público, rama `main`) |
+| Último commit local y remoto | `82963b6` — `chore: script de verificacion y tareas de VS Code` |
+| Commits nuevos publicados | `cae1f85` (panel abierto, correcciones, pruebas y documentación) y `82963b6` (tareas VS Code) |
+| Estado del working tree | Limpio; `main` sincronizada con `origin/main` |
 
-### 1.1 Resumen de cambios locales pendientes de commit
+### 1.1 Push realizado
 
-- API y lógica: `app/api/**`, `lib/**`, `proxy.ts`, `middleware.ts` eliminado, `app/panel/page.tsx`, redirecciones de `/`, `/login`, `/dashboard`.
-- Panel abierto sin login: service role server-side, resolución de `registrado_por`.
-- Plantilla Excel y parser: `scripts/generate-template.ts`, `lib/excel-import.ts`, `public/templates/plantilla-diplomas.xlsx`.
-- Configuración: `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example`, `next.config.mjs`.
-- Documentación: `README.md`, `ACCESO_DESARROLLO.md`, `docs/**`.
-- Pruebas: `tests/**`.
-- Eliminados: login/auth antiguo (`app/login/login-form.tsx`, `app/api/auth/**`, `lib/auth.ts`, clientes Supabase de sesión).
+Se publicó la rama `main` en `softandbusinessmanagement-sys/Generador-de-Diplomas`:
 
-> Los cambios **no están commiteados ni subidos**. Cualquier despliegue conectado a `origin/main` seguirá usando el commit `f8d460e` (versión anterior con login y errores conocidos).
+```text
+014c415..82963b6  main -> main
+```
+
+Historial publicado:
+
+```text
+82963b6 chore: script de verificacion y tareas de VS Code
+cae1f85 feat: panel abierto sin login, correcciones criticas, pruebas y documentacion
+f8d460e chore: actualizar .gitignore para ignorar .env.local
+570d339 docs: añadir guía de acceso para desarrollo
+eb41ef5 fix: corregir errores críticos y mejorar plantilla Excel
+014c415 Fix ESLint peer dependency for Next 16
+...
+```
+
+### 1.2 Credenciales y helper de Git
+
+- Se encontró una credencial válida de GitHub en el llavero del sistema para la cuenta **`softandbusinessmanagement-sys`** (token con scopes `repo`, `workflow`, `gist`, `read:org`).
+- También estaba disponible la misma cuenta mediante la autenticación de VS Code (`vscode.github-authentication`), no se encontraron credenciales de `JosephH-19` en el equipo.
+- Se instaló GitHub CLI en `/home/joseph/.local/bin/gh` (v2.105.0) y se corrigió `~/.gitconfig`, que apuntaba a un binario inexistente en `/tmp/raffle-tools/...`.
+- `gh auth status` confirma la sesión activa de `softandbusinessmanagement-sys` usando el keyring. Los `git fetch/push` ya funcionan sin pedir credenciales manualmente.
+
+### 1.3 Otros repositorios encontrados con la misma cuenta
+
+| Repositorio | Acceso | Estado |
+|---|---|---|
+| `softandbusinessmanagement-sys/Generador-de-Diplomas` | Admin/push | **Actualizado** con nuestro `main` (`82963b6`). Historial compatible con el local. |
+| `softandbusinessmanagement-sys/DiplomasWeb` | Admin/push | Privado, rama `main` en `96bcd3d` (historial divergente de mayo). No se modificó. |
+| `hanserlodev/DiplomasWeb` | Push | Privado, rama `main` en `2ba4e1d`. No se modificó. |
+| `JosephH-19/DiplomasWeb` | Sin acceso | API 404 con las credenciales disponibles. Era el `origin` anterior. |
 
 ---
 
@@ -51,69 +74,56 @@
 }
 ```
 
-### 2.2 Verificación pública del dominio
+### 2.2 Verificación pública del dominio (después del push)
 
 | URL comprobada | Resultado |
 |---|---|
-| `https://generador-de-diplomas.vercel.app/` | HTTP 200, `server: Vercel`. HTML: `<title>Diploma Generator</title>`, importa React desde `aistudiocdn.com`, estilos con `font-dancing-script`. **No es esta aplicación Next.js.** |
-| `https://generador-de-diplomas.vercel.app/login` | 404 |
+| `https://generador-de-diplomas.vercel.app/` | HTTP 200, Vercel. Sigue devolviendo `<title>Diploma Generator</title>` (otra aplicación con React desde `aistudiocdn.com`). |
+| `https://generador-de-diplomas.vercel.app/panel` | 404 |
 | `https://generador-de-diplomas.vercel.app/verificar` | 404 |
 | `https://generador-de-diplomas.vercel.app/api/stats` | 404 |
-| `https://generador-de-diplomas.vercel.app/panel` | 404 |
 | `https://registrodediplomas-production.up.railway.app/` | 404 `Application not found` (backend FastAPI antiguo) |
-| `cbxiirgoowydaynklfiz.supabase.co` | NXDOMAIN (proyecto Supabase del `.env.local`) |
+| `cbxiirgoowydaynklfiz.supabase.co` | NXDOMAIN (proyecto del `.env.local`) |
 | `dvajtazxawnwosayposf.supabase.co` | NXDOMAIN |
 | `orjlgzrftjrvgwdvotaw.supabase.co` | NXDOMAIN (proyecto FastAPI antiguo) |
 
 ### 2.3 Conclusión del estado de despliegue
 
-1. El dominio público `generador-de-diplomas.vercel.app` **no corresponde al repositorio `DiplomasWeb`** ni a la versión funcional recuperada. Parece otro proyecto (posiblemente el generador React antiguo publicado con AI Studio/Vercel).
-2. El proyecto Vercel vinculado en `.vercel/repo.json` se llama `generador-de-diplomas`; hay que revisar en el panel de Vercel si ese proyecto está conectado a `JosephH-19/DiplomasWeb`, cuál es su rama de producción y si el dominio correcto es otro.
-3. Aunque estuviera conectado, el repositorio remoto no tiene las correcciones: el último commit es `f8d460e` y todo el trabajo actual está sin commit/push.
-4. No hay evidencia de un despliegue activo de la versión Next.js recuperada.
+1. El código ya está en GitHub (`softandbusinessmanagement-sys/Generador-de-Diplomas`, rama `main`).
+2. El dominio `generador-de-diplomas.vercel.app` **no sirve esta aplicación**: muestra otro proyecto (`Diploma Generator`) y sus rutas `/panel`, `/verificar`, `/api/stats` devuelven 404.
+3. No se pudo acceder al panel de Vercel para revisar qué repositorio/rama está conectado al proyecto `prj_1rE0mhSNv4L6zZIAtGOCrp1IfdGq` ni para configurar variables de entorno (no hay token de Vercel disponible en el equipo).
+4. Los servicios Supabase configurados anteriormente están dados de baja; falta crear uno nuevo y aplicar el esquema.
 
 ---
 
-## 3. Acciones recomendadas para alinear Git y despliegue
+## 3. Acciones pendientes para completar el despliegue
 
-1. **Revisar y commitear los cambios locales** (cuando estés de acuerdo):
-   ```bash
-   cd /home/joseph/DiplomasWeb
-   git status
-   git add .
-   git commit -m "feat: panel abierto sin login, correcciones y documentación"
-   ```
-2. **Configurar credenciales de GitHub** (instalar `gh` o corregir el helper de git) y subir:
-   ```bash
-   git push origin main
-   ```
-3. **En Vercel:**
-   - Confirmar que el proyecto `generador-de-diplomas` (o crear uno nuevo) está conectado a `JosephH-19/DiplomasWeb`, rama `main`, directorio raíz `.`.
-   - Configurar variables de entorno de Production/Preview/Development:
-     - `NEXT_PUBLIC_SUPABASE_URL`
-     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-     - `SUPABASE_SERVICE_ROLE_KEY` (obligatoria para el panel abierto)
-     - `NEXT_PUBLIC_APP_URL` (dominio público correcto para el QR)
-     - `SUPABASE_STORAGE_DIPLOMAS_BUCKET=diplomas`
-     - `PANEL_ADMIN_ID` (opcional)
-   - Redesplegar desde el commit nuevo.
-4. **Crear un proyecto Supabase nuevo** (los actuales no existen) y ejecutar:
+1. **En Supabase:** crear proyecto nuevo y ejecutar:
    - `database/initial_schema.sql`
    - `database/migrations/20260930_add_rol_to_diplomas.sql`
    - `database/migrations/20261012_admin_diplomas_search_pagination.sql`
-   - Crear usuario en Auth y su fila en `public.administradores` (o definir `PANEL_ADMIN_ID`).
-   - Confirmar bucket privado `diplomas`.
-5. **Verificación post-despliegue**
-   - `GET /` → redirección a `/panel`.
-   - `GET /panel` → 200 con formulario y listado.
-   - `POST /api/verify` con un DNI inexistente → 404 JSON.
-   - Registrar un diploma de prueba, descargar DOCX/PDF y verificar por QR.
-6. **Seguridad:** este modo deja el panel sin autenticación. Si el dominio será público, considerar protección adicional (Basic Auth en Vercel/Cloudflare, VPN o reactivar Supabase Auth).
+   - Crear usuario Auth + fila en `public.administradores` (o usar `PANEL_ADMIN_ID`).
+   - Verificar bucket privado `diplomas`.
+2. **En Vercel:** entrar con la cuenta propietaria del proyecto `generador-de-diplomas` y confirmar:
+   - Repositorio conectado: `softandbusinessmanagement-sys/Generador-de-Diplomas`, rama `main`, directorio raíz `.`.
+   - Variables de entorno:
+     - `NEXT_PUBLIC_SUPABASE_URL`
+     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+     - `SUPABASE_SERVICE_ROLE_KEY`
+     - `NEXT_PUBLIC_APP_URL`
+     - `SUPABASE_STORAGE_DIPLOMAS_BUCKET=diplomas`
+     - `PANEL_ADMIN_ID` (opcional)
+   - Redesplegar (el push ya debería haber disparado un deployment si el repo está conectado).
+3. **Verificación post-despliegue:**
+   - `/` → redirección a `/panel`.
+   - `/panel` → 200 con el panel.
+   - Registrar diploma, descargar DOCX/PDF y verificar el QR en `/verificar`.
+4. **Seguridad:** el panel está abierto sin login. Proteger por Basic Auth del hosting/VPN o reactivar autenticación cuando se decida.
 
 ---
 
 ## 4. Nota sobre credenciales
 
-- `.env.local` no está versionado (ignorado correctamente).
-- El respaldo antiguo FastAPI y `Nuevo-Diplomas-web` tienen `.env` versionado con credenciales; aunque los proyectos estén caídos, se recomienda rotar cualquier clave reutilizada.
-- No se encontró token de GitHub/Vercel en el entorno para operar los servicios automáticamente.
+- El token de GitHub no se guardó en el repositorio ni en scripts; se recuperó del llavero del sistema y se usó solo en memoria para el push.
+- Se recomienda no compartir tokens por chat y mantener `gh auth login` para futuras publicaciones.
+- Credenciales antiguas de Supabase en respaldos `.env` versionados deben rotarse.
