@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BulkUpload } from "@/app/dashboard/bulk-upload";
 import { DiplomaPreview } from "@/app/dashboard/diploma-preview";
+import { DocxViewer } from "@/app/dashboard/docx-viewer";
 
 type DiplomaItem = {
   id: string;
@@ -42,10 +43,10 @@ type FormPreviewData = {
   fechaEvento: string;
 };
 
-type PdfPreviewState = {
-  url: string;
+type DocumentPreviewState = {
   title: string;
-  isObjectUrl: boolean;
+  url?: string;
+  data?: FormPreviewData;
   item?: DiplomaItem;
 };
 
@@ -115,11 +116,10 @@ export function DashboardClient() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [previewLoading, setPreviewLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [formPreview, setFormPreview] = useState<FormPreviewData>(INITIAL_FORM_PREVIEW);
-  const [pdfPreview, setPdfPreview] = useState<PdfPreviewState | null>(null);
+  const [documentPreview, setDocumentPreview] = useState<DocumentPreviewState | null>(null);
 
   const refreshAll = useCallback(async () => {
     setError(null);
@@ -200,52 +200,21 @@ export function DashboardClient() {
     await refreshAll();
   }
 
-  async function handlePreviewPdf() {
-    const form = formRef.current;
-    if (!form) return;
-    const payload = readDiplomaPayload(new FormData(form));
-    setPreviewLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch("/api/diplomas/preview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!response.ok) {
-        const payloadError = await response.json().catch(() => null);
-        setError(readMessage(payloadError, "No se pudo generar la vista previa. Revise los datos obligatorios."));
-        return;
-      }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      setPdfPreview({
-        url,
-        title: "Vista previa del documento a emitir",
-        isObjectUrl: true
-      });
-    } catch {
-      setError("No se pudo generar la vista previa del documento.");
-    } finally {
-      setPreviewLoading(false);
-    }
-  }
-
-  function closePdfPreview() {
-    setPdfPreview((current) => {
-      if (current?.isObjectUrl) {
-        window.setTimeout(() => URL.revokeObjectURL(current.url), 0);
-      }
-      return null;
+  function handleOpenFormPreview() {
+    setDocumentPreview({
+      title: "Vista previa del documento a emitir",
+      data: formPreview
     });
   }
 
+  function closeDocumentPreview() {
+    setDocumentPreview(null);
+  }
+
   function handleOpenSavedPreview(item: DiplomaItem) {
-    setPdfPreview({
-      url: `/api/diplomas/${item.id}/pdf?inline=1`,
+    setDocumentPreview({
       title: `Vista previa del diploma ${item.codigoDiploma}`,
-      isObjectUrl: false,
+      url: `/api/diplomas/${item.id}/docx`,
       item
     });
   }
@@ -415,16 +384,16 @@ export function DashboardClient() {
               <textarea id="observaciones" name="observaciones" />
             </div>
             <div className="row">
-              <button className="button primary" disabled={loading || previewLoading} type="submit">
+              <button className="button primary" disabled={loading} type="submit">
                 {loading ? "Registrando..." : "Registrar diploma"}
               </button>
               <button
                 className="button secondary"
-                disabled={previewLoading || loading}
-                onClick={() => void handlePreviewPdf()}
+                disabled={loading}
+                onClick={handleOpenFormPreview}
                 type="button"
               >
-                {previewLoading ? "Generando vista previa..." : "Vista previa PDF"}
+                Ampliar vista previa
               </button>
             </div>
           </form>
@@ -543,32 +512,46 @@ export function DashboardClient() {
       {feedback ? <p className="success-text">{feedback}</p> : null}
       {error ? <p className="error-text">{error}</p> : null}
 
-      {pdfPreview ? (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={pdfPreview.title} onClick={closePdfPreview}>
-          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
+      {documentPreview ? (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={documentPreview.title}
+          onClick={closeDocumentPreview}
+        >
+          <div className="modal-card modal-card-wide" onClick={(event) => event.stopPropagation()}>
             <div className="modal-header">
               <div>
-                <p className="eyebrow">Documento</p>
-                <h2>{pdfPreview.title}</h2>
+                <p className="eyebrow">Vista previa · plantilla institucional</p>
+                <h2>{documentPreview.title}</h2>
               </div>
-              <button className="button secondary" onClick={closePdfPreview} type="button">
+              <button className="button secondary" onClick={closeDocumentPreview} type="button">
                 Cerrar
               </button>
             </div>
-            <iframe className="preview-frame" src={pdfPreview.url} title={pdfPreview.title} />
+            {documentPreview.url ? (
+              <DocxViewer url={documentPreview.url} className="docx-viewer-modal" />
+            ) : (
+              <DocxViewer
+                data={documentPreview.data as Record<string, unknown> | undefined}
+                debounceMs={0}
+                className="docx-viewer-modal"
+              />
+            )}
             <div className="row" style={{ justifyContent: "flex-end", marginTop: "0.75rem" }}>
-              {pdfPreview.item ? (
+              {documentPreview.item ? (
                 <>
                   <button
                     className="button secondary"
-                    onClick={() => handleDownloadDocx(pdfPreview.item as DiplomaItem)}
+                    onClick={() => handleDownloadDocx(documentPreview.item as DiplomaItem)}
                     type="button"
                   >
                     Descargar DOCX
                   </button>
                   <button
                     className="button primary"
-                    onClick={() => handleDownloadPdf(pdfPreview.item as DiplomaItem)}
+                    onClick={() => handleDownloadPdf(documentPreview.item as DiplomaItem)}
                     type="button"
                   >
                     Descargar PDF
@@ -576,8 +559,8 @@ export function DashboardClient() {
                 </>
               ) : (
                 <p className="muted" style={{ fontSize: "0.84rem" }}>
-                  Esta vista previa usa códigos temporales; al registrar se asignan los códigos definitivos y el QR
-                  de verificación.
+                  Los campos vacíos muestran valores de ejemplo; al registrar se asignan los códigos definitivos y el QR de
+                  verificación.
                 </p>
               )}
             </div>

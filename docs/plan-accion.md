@@ -50,3 +50,5 @@
 - Rediseñada la carga masiva en dos pasos con análisis previo, detección de duplicados, reporte CSV de errores y resultados por fila.
 - Añadidas pruebas de validación masiva y endpoints de vista previa; 17 pruebas unitarias/integración y E2E actualizado.
 - Ajustada CSP/X-Frame-Options para permitir la vista previa propia.
+
+- **Corrección de vista previa:** se reemplazó el HTML referencial por el render real de la plantilla DOCX institucional (`docx-preview`) en la vista en vivo y en la vista previa de diplomas emitidos.

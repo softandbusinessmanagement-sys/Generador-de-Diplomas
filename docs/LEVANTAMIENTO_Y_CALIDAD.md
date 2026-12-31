@@ -229,3 +229,15 @@ E2E Playwright actualizado y ejecutado con Supabase simulado:
 - El procesamiento de carga masiva sigue siendo síncrono dentro de la función serverless; para lotes grandes conviene una cola/worker o límite más bajo según timeout del hosting.
 - `PATCH /api/diplomas/[id]` no regenera DOCX/PDF emitidos.
 - El panel sigue sin autenticación por requerimiento temporal.
+
+
+### 8.4 Corrección de vista previa (plantilla institucional real)
+
+La primera versión de la vista previa usaba un HTML referencial propio, distinto al formato institucional ya cargado en `templates/diploma-template.docx`. Se corrigió para renderizar el **DOCX real de la plantilla institucional** con `docx-preview`:
+
+- `app/dashboard/docx-viewer.tsx`: componente reutilizable que descarga/genera un DOCX y lo renderiza en el navegador.
+- `app/api/diplomas/preview/docx/route.ts`: llena la plantilla institucional con los datos del formulario (o valores de ejemplo si faltan) y devuelve el DOCX inline sin guardar nada.
+- `app/dashboard/diploma-preview.tsx`: vista previa en vivo usando la plantilla real.
+- La vista previa de diplomas emitidos ahora muestra el DOCX real (`/api/diplomas/[id]/docx`) en lugar del PDF resumido.
+- Se ajustó el escalado del visor para mostrar la página completa en el panel lateral y en el modal.
+- Pruebas añadidas: `POST /api/diplomas/preview/docx` con datos completos y parciales (2 casos nuevos, total **19/19** pruebas). E2E verificado con la plantilla renderizada en vivo, modal y vista previa de diploma emitido.

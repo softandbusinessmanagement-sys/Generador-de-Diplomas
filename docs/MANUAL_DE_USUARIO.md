@@ -24,8 +24,8 @@
    - **Fecha de emisión** (fecha real).
    - **Título o logro**.
 3. Campos opcionales recomendados: apellido materno, rol o participación, tema/evento, facultad, escuela profesional, carrera, modalidad, fecha del evento, número de resolución, correo, teléfono, descripción y observaciones.
-4. Mientras escribe, el panel derecho muestra una **vista previa referencial** del documento (tipo, nombre, rol, tema, facultad, escuela y fechas).
-5. Si desea ver el PDF real antes de emitir, haga clic en **Vista previa PDF**. Se abre una ventana con códigos temporales; no guarda nada en la base de datos.
+4. Mientras escribe, el panel derecho muestra la **vista previa real de la plantilla DOCX institucional** (`templates/diploma-template.docx`) con los datos del formulario: tipo, nombre, rol, tema, facultad, escuela y fechas. Los campos vacíos muestran valores de ejemplo y el código aparece como `VISTA-PREVIA`.
+5. Si desea verla en grande, haga clic en **Ampliar vista previa**. Se abre la plantilla institucional completa en un modal sin guardar nada en la base de datos.
 6. Haga clic en **Registrar diploma**:
    - El sistema valida los datos.
    - Crea o actualiza a la persona por DNI.
@@ -94,7 +94,7 @@ Columnas principales:
 - El listado muestra 25 resultados por página. Use **Anterior** / **Siguiente**.
 - Busque por DNI, nombre, código de diploma, código de verificación o título.
 - Acciones por fila:
-  - **Vista previa:** abre el PDF real del diploma ya emitido dentro del panel.
+  - **Vista previa:** renderiza el DOCX real del diploma ya emitido con la plantilla institucional dentro del panel.
   - **DOCX:** descarga la plantilla institucional completada.
   - **PDF:** descarga el PDF con QR.
   - **Anular:** confirma y marca el diploma como `anulado`. Ya no será válido en la verificación pública; el registro y los archivos se conservan.

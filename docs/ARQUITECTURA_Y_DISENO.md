@@ -367,10 +367,12 @@ No usa base de datos ni red; todos los datos se procesan en el navegador.
 
 ### 7.1 Vista previa de documentos
 
-- **Vista previa en vivo:** componente cliente `app/dashboard/diploma-preview.tsx` que renderiza un diploma referencial (tipo de documento, beneficiario, rol, tema, facultad, escuela, fechas) y se actualiza con el formulario individual.
-- **Vista previa PDF individual:** botón que llama a `POST /api/diplomas/preview`; valida con Zod, genera el PDF real con `pdf-lib` y `qrcode` usando `VISTA-PREVIA` y un QR provisional, y lo devuelve inline (`Content-Disposition: inline`) sin escribir en Supabase.
-- **Vista previa de diplomas emitidos:** botón **Vista previa** en cada fila del listado que abre un modal con `iframe` apuntando a `/api/diplomas/[id]/pdf?inline=1`.
-- **CSP/iframe:** se configuró `frame-src 'self' blob:` y `frame-ancestors 'self'` / `X-Frame-Options: SAMEORIGIN` para permitir la vista previa propia sin abrir la aplicación a marcos externos.
+- **Vista previa en vivo (plantilla institucional real):** `app/dashboard/diploma-preview.tsx` + `app/dashboard/docx-viewer.tsx` renderizan en el navegador el DOCX generado desde `templates/diploma-template.docx` con `docx-preview`. El formulario actualiza la vista previa con debounce; los campos vacíos se completan con valores de ejemplo y el código aparece como `VISTA-PREVIA`.
+- **Endpoint de vista previa DOCX:** `POST /api/diplomas/preview/docx` llena la plantilla institucional y devuelve el DOCX inline sin validar campos obligatorios ni escribir en Supabase. Sirve para el formulario individual.
+- **Vista previa de diplomas emitidos:** botón **Vista previa** en cada fila del listado que descarga el DOCX almacenado (`/api/diplomas/[id]/docx`) y lo renderiza en un modal con la misma plantilla institucional.
+- **Ampliar vista previa:** abre el mismo DOCX institucional en un modal más grande (`DocxViewer`) antes de registrar.
+- **Endpoint PDF resumen (opcional):** `POST /api/diplomas/preview` sigue disponible para generar el PDF resumido con códigos temporales; la UI principal usa la vista previa DOCX de la plantilla institucional.
+- **CSP/frames:** se configuró `frame-src 'self' blob:` y `frame-ancestors 'self'` / `X-Frame-Options: SAMEORIGIN` para permitir vistas previas propias sin abrir la aplicación a marcos externos.
 - **PDF mejorado:** `lib/pdf-diploma.ts` usa el tipo de documento como título, muestra rol, tema, carrera y modalidad, y ajusta texto largo con ajuste de tamaño y líneas envueltas.
 
 ### 7.2 Manual de uso

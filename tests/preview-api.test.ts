@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { POST as previewPost } from "../app/api/diplomas/preview/route";
+import { POST as previewDocxPost } from "../app/api/diplomas/preview/docx/route";
+import PizZip from "pizzip";
 import { POST as bulkPost } from "../app/api/diplomas/masivo/route";
 import * as XLSX from "xlsx";
 
@@ -89,4 +91,50 @@ test("modo preview rechaza archivos por encima del límite de filas", async () =
     if (previous === undefined) delete process.env.BULK_MAX_ROWS;
     else process.env.BULK_MAX_ROWS = previous;
   }
+});
+
+test("POST /api/diplomas/preview/docx usa la plantilla institucional y completa valores de ejemplo", async () => {
+  const response = await previewDocxPost(
+    new Request("http://localhost/api/diplomas/preview/docx", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tipoDiploma: "CERTIFICADO",
+        nombres: "Joseph Eduardo",
+        apellidoPaterno: "Huatuco",
+        apellidoMaterno: "Buendía",
+        rol: "Participante",
+        tema: "Congreso de Tecnología",
+        facultad: "Ingeniería",
+        escuelaProfesional: "Ingeniería de Sistemas",
+        fechaEmision: "2026-11-15"
+      })
+    })
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") || "", /wordprocessingml/);
+  const buffer = Buffer.from(await response.arrayBuffer());
+  const xml = new PizZip(buffer).file("word/document.xml")!.asText();
+  const text = xml.replace(/<[^>]+>/g, "");
+  assert.ok(text.includes("Joseph Eduardo"));
+  assert.ok(text.includes("Huatuco"));
+  assert.ok(text.includes("Congreso de Tecnología"));
+  assert.ok(text.includes("VISTA-PREVIA"));
+  assert.equal(/\[[^\]]+\]/.test(text), false);
+});
+
+test("POST /api/diplomas/preview/docx funciona con formulario parcialmente vacío", async () => {
+  const response = await previewDocxPost(
+    new Request("http://localhost/api/diplomas/preview/docx", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombres: "Ana" })
+    })
+  );
+  assert.equal(response.status, 200);
+  const buffer = Buffer.from(await response.arrayBuffer());
+  const text = new PizZip(buffer).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
+  assert.ok(text.includes("Ana"));
+  assert.ok(text.includes("Apellido paterno"));
+  assert.ok(text.includes("VISTA-PREVIA"));
 });

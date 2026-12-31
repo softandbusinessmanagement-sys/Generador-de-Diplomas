@@ -49,13 +49,13 @@ Sistema de generación, gestión y verificación de diplomas para la Universidad
 ## Uso
 
 1. Abre `/panel` (manual dentro de la aplicación: `/manual`).
-2. **Registro individual:** completa el formulario, revisa la **vista previa en vivo** del diploma, opcionalmente usa **Vista previa PDF**, y pulsa **Registrar diploma**.
+2. **Registro individual:** completa el formulario, revisa la **vista previa en vivo de la plantilla DOCX institucional**, usa **Ampliar vista previa** si deseas verla en grande, y pulsa **Registrar diploma**.
 3. **Carga masiva en dos pasos:**
    - Descarga la plantilla Excel, completa la hoja `DATOS` y súbela.
    - Pulsa **Analizar archivo** para ver el resumen (válidas / con errores / duplicadas), la tabla de filas y descargar el reporte CSV de errores si lo hay.
    - Revisa y pulsa **Confirmar y generar N diplomas**.
 4. Busca por DNI, nombre, código o título; usa la paginación de 25 resultados.
-5. Usa **Vista previa** para ver el PDF de un diploma emitido; descarga DOCX/PDF o anula el registro.
+5. Usa **Vista previa** para ver el DOCX real de un diploma emitido (plantilla institucional); descarga DOCX/PDF o anula el registro.
 6. Verifica públicamente en `/verificar` (o escaneando el QR del PDF).
 
 La plantilla Excel descargable incluye una fila de ejemplo en la hoja `DATOS` (primera hoja). Las columnas obligatorias son `dni`, `nombres`, `apellido_paterno`, `tipo_diploma`, `titulo_o_logro` y `fecha_emision`. El importador acepta tanto encabezados legibles (`DNI (*)`, `Título o Logro (*)`) como canónicos (`dni`, `titulo_o_logro`). Fechas: `AAAA-MM-DD`, `DD/MM/AAAA` o fecha válida de Excel. Elimina o reemplaza la fila de ejemplo antes de importar.

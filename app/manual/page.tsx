@@ -39,12 +39,13 @@ export default function ManualPage() {
             <strong>título o logro</strong>.
           </li>
           <li>
-            Mientras escribe, la columna derecha muestra una <strong>vista previa referencial</strong> del
-            documento con el tipo, nombre, rol, tema, facultad, escuela y fechas.
+            Mientras escribe, la columna derecha muestra la <strong>vista previa real de la plantilla DOCX
+            institucional</strong> con el tipo, nombre, rol, tema, facultad, escuela y fechas.
           </li>
           <li>
-            Use <strong>Vista previa PDF</strong> para ver el documento real que se generaría (con códigos
-            temporales) antes de registrarlo.
+            Use <strong>Ampliar vista previa</strong> para ver la plantilla institucional completa en un modal
+            antes de registrarlo. Los campos vacíos muestran valores de ejemplo y el código aparece como
+            VISTA-PREVIA.
           </li>
           <li>
             Haga clic en <strong>Registrar diploma</strong>. El sistema genera el DOCX institucional y el PDF con
@@ -122,8 +123,8 @@ export default function ManualPage() {
           <li>Busque por DNI, nombre, código de diploma, código de verificación o título.</li>
           <li>Use <strong>Anterior</strong> y <strong>Siguiente</strong> para navegar de 25 en 25.</li>
           <li>
-            <strong>Vista previa</strong> muestra el PDF real del diploma ya emitido; <strong>DOCX</strong> y{" "}
-            <strong>PDF</strong> descargan los archivos.
+            <strong>Vista previa</strong> muestra el DOCX real del diploma ya emitido con la plantilla
+            institucional; <strong>DOCX</strong> y <strong>PDF</strong> descargan los archivos.
           </li>
           <li>
             <strong>Anular</strong> marca el diploma como anulado: deja de ser válido en la verificación
