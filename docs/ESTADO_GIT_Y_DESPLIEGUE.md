@@ -12,7 +12,7 @@
 | Remoto `origin` actual | `https://github.com/softandbusinessmanagement-sys/Generador-de-Diplomas.git` |
 | Remoto `previous` | `https://github.com/JosephH-19/DiplomasWeb.git` (sin acceso con las credenciales disponibles; la API responde 404) |
 | Repositorio remoto de despliegue objetivo | `softandbusinessmanagement-sys/Generador-de-Diplomas` (público, rama `main`) |
-| Último commit local y remoto | `82963b6` — `chore: script de verificacion y tareas de VS Code` |
+| Último commit local y remoto | `6401390` — `feat: vista previa de diplomas, manual de uso y carga masiva en dos pasos` |
 | Commits nuevos publicados | `cae1f85` (panel abierto, correcciones, pruebas y documentación) y `82963b6` (tareas VS Code) |
 | Estado del working tree | Limpio; `main` sincronizada con `origin/main` |
 
@@ -21,12 +21,15 @@
 Se publicó la rama `main` en `softandbusinessmanagement-sys/Generador-de-Diplomas`:
 
 ```text
-014c415..82963b6  main -> main
+014c415..0710f43  main -> main
+0710f43..6401390  main -> main
 ```
 
 Historial publicado:
 
 ```text
+6401390 feat: vista previa de diplomas, manual de uso y carga masiva en dos pasos
+0710f43 docs: actualizar estado de git y despliegue tras push
 82963b6 chore: script de verificacion y tareas de VS Code
 cae1f85 feat: panel abierto sin login, correcciones criticas, pruebas y documentacion
 f8d460e chore: actualizar .gitignore para ignorar .env.local
