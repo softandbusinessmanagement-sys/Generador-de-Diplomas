@@ -12,7 +12,7 @@
 | Remoto `origin` actual | `https://github.com/softandbusinessmanagement-sys/Generador-de-Diplomas.git` |
 | Remoto `previous` | `https://github.com/JosephH-19/DiplomasWeb.git` (sin acceso con las credenciales disponibles; la API responde 404) |
 | Repositorio remoto de despliegue objetivo | `softandbusinessmanagement-sys/Generador-de-Diplomas` (público, rama `main`) |
-| Último commit local y remoto | `6401390` — `feat: vista previa de diplomas, manual de uso y carga masiva en dos pasos` |
+| Último commit local y remoto | `0a54d7b` — `fix: vista previa con la plantilla DOCX institucional real` |
 | Commits nuevos publicados | `cae1f85` (panel abierto, correcciones, pruebas y documentación) y `82963b6` (tareas VS Code) |
 | Estado del working tree | Limpio; `main` sincronizada con `origin/main` |
 
@@ -23,6 +23,7 @@ Se publicó la rama `main` en `softandbusinessmanagement-sys/Generador-de-Diplom
 ```text
 014c415..0710f43  main -> main
 0710f43..6401390  main -> main
+6401390..0a54d7b  main -> main
 ```
 
 Historial publicado:
