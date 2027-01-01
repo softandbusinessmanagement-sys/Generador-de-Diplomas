@@ -12,7 +12,7 @@
 | Remoto `origin` actual | `https://github.com/softandbusinessmanagement-sys/Generador-de-Diplomas.git` |
 | Remoto `previous` | `https://github.com/JosephH-19/DiplomasWeb.git` (sin acceso con las credenciales disponibles; la API responde 404) |
 | Repositorio remoto de despliegue objetivo | `softandbusinessmanagement-sys/Generador-de-Diplomas` (público, rama `main`) |
-| Último commit local y remoto | `65bf0f8` — `feat: soporte de plantilla UC de 11 columnas y revision de ejemplos` |
+| Último commit local y remoto | `e590127` — `fix: plantilla de 2 paginas, configuracion del evento y analisis FESTIHACK` |
 | Commits nuevos publicados | `cae1f85` (panel abierto, correcciones, pruebas y documentación) y `82963b6` (tareas VS Code) |
 | Estado del working tree | Limpio; `main` sincronizada con `origin/main` |
 
@@ -25,6 +25,7 @@ Se publicó la rama `main` en `softandbusinessmanagement-sys/Generador-de-Diplom
 0710f43..6401390  main -> main
 6401390..0a54d7b  main -> main
 0a54d7b..65bf0f8  main -> main
+65bf0f8..e590127  main -> main
 ```
 
 Historial publicado:
