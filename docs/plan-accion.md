@@ -70,3 +70,10 @@
 - Añadida configuración del evento en el panel (tabla `configuracion_evento`, API `/api/configuracion`, tarjeta en `/panel`).
 - Aplicados los valores del evento como predeterminados en vista previa, emisión individual y carga masiva.
 - Revisados 396 PDFs de FESTIHACK DEVFEST y documentado el análisis en `docs/ANALISIS_FESTIHACK_DEVFEST.md`.
+
+
+## Formato FESTIHACK en la vista previa y plantilla (2027-01-01)
+
+- Plantilla DOCX reconstruida con el formato de los diplomas FESTIHACK: logo, título azul, nombre subrayado, frase con evento/rol, firma con sello, barras decorativas y reverso con tabla + texto legal.
+- Nuevos campos de configuración: organización del firmante y fecha de firma digital.
+- Nuevos marcadores de plantilla para rol condicional, evento, firmante y fecha de firma.

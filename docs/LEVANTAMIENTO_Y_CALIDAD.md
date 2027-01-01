@@ -291,3 +291,12 @@ Pruebas añadidas/actualizadas: `tests/excel-import.test.ts` (4 casos nuevos), f
 
 - `npm test`: **27/27 OK** (incluye 4 casos nuevos de configuración del evento y 1 de plantilla de 2 páginas).
 - E2E Playwright: guardar configuración del evento y verla reflejada en la vista previa; resto de flujos y plantilla UC OK.
+
+
+## 11. Formato FESTIHACK en la plantilla (2027-01-01)
+
+- Se reconstruyó `templates/diploma-template.docx` para que coincida con el formato de los PDFs FESTIHACK de referencia: logo UC arriba a la derecha, título azul, nombre con línea inferior, frase con evento/rol/fechas, bloque de firma con sello y firma, barras negras al pie; reverso con tabla de 8 filas (incluye Evento) y recuadro legal.
+- Se extrajeron e incrustaron las imágenes de logo y firma desde el PDF de referencia; se conservaron dimensiones de página 792×612 pt.
+- Se verificó con render real (docx-preview): exactamente 2 páginas; posiciones de logo, título, nombre, párrafo, fecha, firma, barras, tabla y texto legal ajustadas al PDF de referencia.
+- Se añadieron a la configuración del evento: `firmanteOrganizacion` y `fechaFirma` (BD, API, panel) y nuevos marcadores de plantilla (`[ConectorRol]`, `[RolVisible]`, `[FirmanteOrg]`, `[FechaFirma]`, etc.).
+- Pruebas: `npm test` 27/27 OK y E2E Playwright OK con la nueva plantilla y configuración.

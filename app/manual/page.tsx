@@ -40,7 +40,7 @@ export default function ManualPage() {
         <ul>
           <li>Estos valores se usan como predeterminados en la vista previa y al emitir cuando el formulario o el Excel no traen esos datos.</li>
           <li>Ejemplo real: <code>FESTIHACK | DEVFEST - HUANCAYO 2025</code>, evento del 15/11/2025, emisión 09/06/2026, facultad Ingeniería, programa Ingeniería de Sistemas e Informática, ciudad Huancayo.</li>
-          <li>La plantilla institucional tiene exactamente <strong>2 páginas</strong>: anverso y reverso, conservando dimensiones y logo.</li>
+          <li>La plantilla institucional tiene exactamente <strong>2 páginas</strong>: anverso (logo, DIPLOMA, nombre, frase, firma y barras decorativas) y reverso (tabla de datos y texto legal), conservando dimensiones y logo.</li>
         </ul>
 
         <h2>3. Registrar un diploma individual</h2>

@@ -20,7 +20,8 @@ En el panel, sección **Configuración del evento e institución**, se guardan l
 
 - Se aplican como predeterminados en la vista previa y al emitir cuando el formulario o Excel no traen esos campos.
 - Ejemplo: `FESTIHACK | DEVFEST - HUANCAYO 2025`, fecha de evento `2025-11-15`, fecha de emisión `2026-06-09`, Facultad `Ingeniería`, Programa `Ingeniería de Sistemas e Informática`, Ciudad `Huancayo`, firmante `FELIPE NESTOR GUTARRA MEZA`.
-- La plantilla institucional tiene 2 páginas: anverso y reverso; conserva las dimensiones originales y el logo.
+- La plantilla institucional tiene 2 páginas: anverso (logo, DIPLOMA, nombre, frase, firma y barras decorativas) y reverso (tabla de datos con Evento y texto legal); conserva las dimensiones originales y el logo.
+- Campos adicionales de la configuración: Organización del firmante y Fecha de firma digital.
 - Análisis del lote FESTIHACK en `docs/ANALISIS_FESTIHACK_DEVFEST.md`.
 
 ## 3. Registrar un diploma individual

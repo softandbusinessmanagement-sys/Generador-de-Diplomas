@@ -119,15 +119,25 @@ Los valores se guardan con `PUT /api/configuracion` y se consultan con `GET /api
 Migración: `database/migrations/20261231_configuracion_evento.sql`  
 Tabla incluida también en `database/initial_schema.sql`.
 
-### 4.2 Plantilla de 2 páginas (anverso y reverso)
+### 4.2 Plantilla reconstruida con el formato FESTIHACK (2 páginas)
 
-Se corrigió `templates/diploma-template.docx`:
+Se reconstruyó `templates/diploma-template.docx` con el formato exacto de los diplomas FESTIHACK revisados:
 
-- **Página 1 = anverso** (certificado: tipo, nombre, frase, fecha).
-- **Página 2 = reverso** (tabla y texto legal).
-- Se eliminaron las secciones vacías que generaban 2 páginas en blanco extra.
-- Se conservaron **dimensiones originales** (horizontal 15840 × 12240 twips ≈ 11 × 8.5 in) y todas las formas/logo del documento original.
-- Se mantiene el salto de página entre anverso y reverso; el render con `docx-preview` muestra exactamente 2 páginas.
+- **Página 1 = anverso:**
+  - Logo de la Universidad Continental arriba a la derecha.
+  - Título `DIPLOMA` azul centrado.
+  - “otorgado a:” y nombre completo centrado con línea inferior.
+  - Frase: “Por su participación [como ROL] en el «EVENTO», organizado por el Programa Académico de … de la Facultad de … de la Universidad Continental, desarrollado el [Fecha de evento].” El rol se muestra en el anverso solo cuando no es `PARTICIPANTE`.
+  - Fecha “Huancayo, [Fecha de emisión]”.
+  - Bloque de firma con sello + firma escaneada (imágenes extraídas del PDF de referencia), texto `Firmado por`, nombre, organización, cargo y fecha de firma.
+  - Barras negras decorativas al pie (imagen a ancho completo de página).
+- **Página 2 = reverso:**
+  - Tabla de 8 filas: Institución, Facultad, Fecha del Diploma, Fecha de Evento, Evento, Diploma N° / Código, Otorgado a, Diploma como.
+  - Recuadro de texto legal (Art. 141-A) al pie.
+- Dimensiones exactas: **792 × 612 pt (11 × 8.5 in, Letter horizontal)**.
+- Render verificado con `docx-preview`: 2 páginas; anverso y reverso separados.
+- Marcadores nuevos: `[ConectorRol]`, `[RolVisible]`, `[Evento]`, `[Institucion]`, `[Firmante]`, `[CargoFirmante]`, `[FirmanteOrg]`, `[FechaFirma]`, entre otros.
+- Configuración ampliada en el panel con **Organización del firmante** y **Fecha de firma digital**.
 
 ### 4.3 Datos que el sistema ya puede tomar de una lista tipo FESTIHACK
 

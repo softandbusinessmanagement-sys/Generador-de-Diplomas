@@ -4,6 +4,13 @@ import fs from "node:fs/promises";
 import Docxtemplater from "docxtemplater";
 import PizZip from "pizzip";
 
+function formatDateNumeric(dateIso?: string | null) {
+  if (!dateIso) return "";
+  const match = dateIso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return dateIso;
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
 function formatDateForDiploma(dateIso?: string | null) {
   if (!dateIso) {
     return "";
@@ -40,7 +47,11 @@ export function buildTemplateData(payload: {
   firmante?: string | null;
   cargoFirmante?: string | null;
   programa?: string | null;
+  firmanteOrganizacion?: string | null;
+  fechaFirma?: string | null;
 }) {
+  const rol = payload.rol?.trim() ?? "";
+  const rolVisible = rol && rol.toUpperCase() !== "PARTICIPANTE" ? rol : "";
   return {
     Tipo_Doc: payload.tipoDiploma,
     Rol: payload.rol ?? "",
@@ -59,7 +70,11 @@ export function buildTemplateData(payload: {
     Firmante: payload.firmante ?? "",
     NombreFirmante: payload.firmante ?? "",
     CargoFirmante: payload.cargoFirmante ?? "",
-    Programa: payload.programa ?? payload.escuelaProfesional ?? ""
+    Programa: payload.programa ?? payload.escuelaProfesional ?? "",
+    ConectorRol: rolVisible ? " como " : "",
+    RolVisible: rolVisible,
+    FirmanteOrg: payload.firmanteOrganizacion || "UNIVERSIDAD CONTINENTAL SOCIEDAD ANONIMA CERRADA",
+    FechaFirma: formatDateNumeric(payload.fechaFirma || payload.fechaEmision)
   };
 }
 

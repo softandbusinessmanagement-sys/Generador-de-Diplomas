@@ -10,7 +10,7 @@ export async function getEventConfig(supabase?: SupabaseClient): Promise<EventCo
     const { data, error } = await client
       .from("configuracion_evento")
       .select(
-        "institucion, facultad, programa, evento, fecha_evento, fecha_emision, ciudad, firmante_nombre, firmante_cargo, tipo_documento"
+        "institucion, facultad, programa, evento, fecha_evento, fecha_emision, ciudad, firmante_nombre, firmante_cargo, firmante_organizacion, fecha_firma, tipo_documento"
       )
       .eq("id", 1)
       .maybeSingle();

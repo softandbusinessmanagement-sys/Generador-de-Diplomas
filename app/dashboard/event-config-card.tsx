@@ -12,6 +12,8 @@ type EventConfig = {
   ciudad: string;
   firmanteNombre: string;
   firmanteCargo: string;
+  firmanteOrganizacion: string;
+  fechaFirma: string;
   tipoDocumento: string;
 };
 
@@ -25,6 +27,8 @@ const DEFAULT_FORM: EventConfig = {
   ciudad: "Huancayo",
   firmanteNombre: "",
   firmanteCargo: "",
+  firmanteOrganizacion: "",
+  fechaFirma: "",
   tipoDocumento: "CERTIFICADO"
 };
 
@@ -205,6 +209,24 @@ export function EventConfigCard({ onSaved }: { onSaved?: (config: EventConfig) =
               value={config.firmanteCargo}
               onChange={(e) => update("firmanteCargo", e.target.value)}
               placeholder="DECANO FACULTAD DE INGENIERIA"
+            />
+          </div>
+          <div>
+            <label htmlFor="cfg-firmante-org">Organización del firmante</label>
+            <input
+              id="cfg-firmante-org"
+              value={config.firmanteOrganizacion}
+              onChange={(e) => update("firmanteOrganizacion", e.target.value)}
+              placeholder="UNIVERSIDAD CONTINENTAL SOCIEDAD ANONIMA CERRADA"
+            />
+          </div>
+          <div>
+            <label htmlFor="cfg-fecha-firma">Fecha de firma digital</label>
+            <input
+              id="cfg-fecha-firma"
+              type="date"
+              value={config.fechaFirma}
+              onChange={(e) => update("fechaFirma", e.target.value)}
             />
           </div>
         </div>

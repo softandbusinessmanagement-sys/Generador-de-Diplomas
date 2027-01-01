@@ -260,6 +260,8 @@ CREATE TABLE IF NOT EXISTS public.configuracion_evento (
   ciudad VARCHAR(100) NOT NULL DEFAULT 'Huancayo',
   firmante_nombre VARCHAR(150),
   firmante_cargo VARCHAR(150),
+  firmante_organizacion VARCHAR(255),
+  fecha_firma DATE,
   tipo_documento VARCHAR(50) NOT NULL DEFAULT 'CERTIFICADO',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

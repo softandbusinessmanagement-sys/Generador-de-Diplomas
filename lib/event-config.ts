@@ -21,6 +21,8 @@ export const eventConfigSchema = z.object({
   ciudad: z.string().trim().min(1).max(100),
   firmanteNombre: z.string().trim().max(150),
   firmanteCargo: z.string().trim().max(150),
+  firmanteOrganizacion: z.string().trim().max(255).optional().default(""),
+  fechaFirma: optionalDate.optional().default(""),
   tipoDocumento: z.string().trim().min(1).max(50)
 });
 
@@ -36,6 +38,8 @@ export const DEFAULT_EVENT_CONFIG: EventConfig = {
   ciudad: "Huancayo",
   firmanteNombre: "",
   firmanteCargo: "",
+  firmanteOrganizacion: "",
+  fechaFirma: "",
   tipoDocumento: "CERTIFICADO"
 };
 
@@ -49,6 +53,8 @@ export type EventConfigRow = {
   ciudad: string | null;
   firmante_nombre: string | null;
   firmante_cargo: string | null;
+  firmante_organizacion: string | null;
+  fecha_firma: string | null;
   tipo_documento: string | null;
 };
 
@@ -63,6 +69,8 @@ export function eventConfigFromRow(row: Partial<EventConfigRow> | null | undefin
     ciudad: row?.ciudad?.trim() || DEFAULT_EVENT_CONFIG.ciudad,
     firmanteNombre: row?.firmante_nombre?.trim() ?? DEFAULT_EVENT_CONFIG.firmanteNombre,
     firmanteCargo: row?.firmante_cargo?.trim() ?? DEFAULT_EVENT_CONFIG.firmanteCargo,
+    firmanteOrganizacion: row?.firmante_organizacion?.trim() ?? DEFAULT_EVENT_CONFIG.firmanteOrganizacion,
+    fechaFirma: row?.fecha_firma?.trim() ?? DEFAULT_EVENT_CONFIG.fechaFirma,
     tipoDocumento: row?.tipo_documento?.trim() || DEFAULT_EVENT_CONFIG.tipoDocumento
   };
 }
@@ -79,6 +87,8 @@ export function eventConfigToRow(config: EventConfig) {
     ciudad: config.ciudad,
     firmante_nombre: config.firmanteNombre || null,
     firmante_cargo: config.firmanteCargo || null,
+    firmante_organizacion: config.firmanteOrganizacion || null,
+    fecha_firma: config.fechaFirma || null,
     tipo_documento: config.tipoDocumento
   };
 }

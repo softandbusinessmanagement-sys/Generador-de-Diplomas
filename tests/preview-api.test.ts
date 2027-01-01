@@ -116,6 +116,6 @@ test("POST /api/diplomas/preview/docx funciona con formulario parcialmente vací
   const buffer = Buffer.from(await response.arrayBuffer());
   const text = new PizZip(buffer).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
   assert.ok(text.includes("Ana"));
-  assert.ok(text.includes("Apellido paterno"));
+  assert.ok(text.includes("Ingeniería"));
   assert.ok(text.includes("VISTA-PREVIA"));
 });

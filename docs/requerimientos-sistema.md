@@ -30,6 +30,8 @@
 | RF-022 | Configurar en el panel los datos repetitivos del evento (institución, facultad, programa, evento, fechas, ciudad, firmante, tipo) | Alta | Implementado |
 | RF-023 | Aplicar la configuración del evento como predeterminada en vista previa, emisión individual y carga masiva | Alta | Implementado |
 | RF-024 | Plantilla institucional de 2 páginas (anverso y reverso) conservando dimensiones y logo | Alta | Implementado |
+| RF-025 | Plantilla con formato FESTIHACK (logo, DIPLOMA, firma, barras decorativas, tabla de reverso con Evento y texto legal) | Alta | Implementado |
+| RF-026 | Configurar organización del firmante y fecha de firma digital en el panel | Media | Implementado |
 
 ## 2. Requerimientos no funcionales
 

@@ -22,9 +22,9 @@ export async function POST(request: Request) {
 
     const docxBytes = await buildDocxFromTemplate(
       buildTemplateData({
-        nombres: data.nombres || "Nombres del beneficiario",
-        apellidoPaterno: data.apellidoPaterno || "Apellido paterno",
-        apellidoMaterno: data.apellidoMaterno || "Apellido materno",
+        nombres: data.nombres || "Nombres y apellidos",
+        apellidoPaterno: data.apellidoPaterno || "",
+        apellidoMaterno: data.apellidoMaterno || "",
         facultad: data.facultad || "Facultad",
         escuelaProfesional: data.escuelaProfesional || "Escuela profesional",
         tituloLogro: data.tituloLogro || "Título o logro",
@@ -34,12 +34,14 @@ export async function POST(request: Request) {
         tipoDiploma: data.tipoDiploma || "CERTIFICADO",
         rol: data.rol || "Participante",
         codigoDiploma: data.codigoDiploma || "VISTA-PREVIA",
-        evento: config.evento || data.tema || data.tituloLogro || "Evento",
+        evento: data.tema || config.evento || data.tituloLogro || "Evento",
         institucion: config.institucion,
         ciudad: config.ciudad,
         firmante: config.firmanteNombre,
         cargoFirmante: config.firmanteCargo,
-        programa: data.escuelaProfesional || config.programa
+        programa: data.escuelaProfesional || config.programa,
+        firmanteOrganizacion: config.firmanteOrganizacion,
+        fechaFirma: config.fechaFirma
       })
     );
 

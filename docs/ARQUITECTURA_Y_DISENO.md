@@ -423,11 +423,16 @@ Seleccionar archivo
 
 ## 9. Configuración del evento y plantilla de dos páginas (2026-12-31)
 
-- **Tabla `public.configuracion_evento`** (fila única `id = 1`): institución, facultad, programa, evento, fecha_evento, fecha_emision, ciudad, firmante_nombre, firmante_cargo, tipo_documento. Solo accesible por service role (RLS sin políticas públicas).
+- **Tabla `public.configuracion_evento`** (fila única `id = 1`): institución, facultad, programa, evento, fecha_evento, fecha_emision, ciudad, firmante_nombre, firmante_cargo, firmante_organizacion, fecha_firma, tipo_documento. Solo accesible por service role (RLS sin políticas públicas).
 - **API:** `GET /api/configuracion` y `PUT /api/configuracion`; validación Zod en `lib/event-config.ts`; lectura en servidor `lib/event-config-server.ts`.
 - **Panel:** componente `app/dashboard/event-config-card.tsx` (“Configuración del evento e institución”).
 - **Aplicación de defaults:** `applyEventDefaults` completa tipo, facultad, escuela/programa, tema/evento, fecha de evento, fecha de emisión y título en emisión individual, vista previa, PDF y carga masiva (`validateBulkRows(rawRows, config)`).
 - **Marcadores nuevos de plantilla:** `[Evento]`, `[Institucion]`, `[Ciudad]`, `[Firmante]`, `[NombreFirmante]`, `[CargoFirmante]`, `[Programa]`.
-- **Plantilla DOCX de 2 páginas:** `templates/diploma-template.docx` reestructurada para que la página 1 sea solo el anverso (certificado) y la página 2 el reverso (tabla y texto legal), conservando tamaño horizontal 15840×12240 twips, todas las formas y el logo original; se eliminaron secciones vacías extra. Se eliminó una página en blanco y la superposición de contenido.
+- **Plantilla DOCX de 2 páginas (reconstruida con el formato FESTIHACK):** `templates/diploma-template.docx` sigue el formato de los diplomas emitidos para FESTIHACK DEVFEST:
+  - Página 1 (anverso): logo Universidad Continental arriba a la derecha, título `DIPLOMA` azul, “otorgado a:”, nombre con línea inferior, frase de participación (rol visible solo si no es PARTICIPANTE), fecha “Huancayo, [Fecha de emisión]”, bloque de firma con sello+imagen de firma y texto de firmante, y barras decorativas negras al pie.
+  - Página 2 (reverso): tabla de 8 filas (Institución, Facultad, Fecha del Diploma, Fecha de Evento, Evento, Diploma N° / Código, Otorgado a, Diploma como) y recuadro de texto legal al pie.
+  - Dimensiones originales 792×612 pt (Letter horizontal; 15840×12240 twips), 2 páginas exactas, sin secciones vacías.
+  - Imágenes de logo y firma extraídas del lote de referencia e incrustadas en la plantilla; se conservan las proporciones y posiciones.
+  - Nuevos marcadores usados: `[ConectorRol]`, `[RolVisible]`, `[Evento]`, `[Institucion]`, `[Firmante]`, `[CargoFirmante]`, `[FirmanteOrg]`, `[FechaFirma]`, `[Programa]`, etc.
 - **Migración:** `database/migrations/20261231_configuracion_evento.sql`.
 - **Análisis FESTIHACK:** `docs/ANALISIS_FESTIHACK_DEVFEST.md` (396 PDFs, datos repetidos, roles, numeración y hallazgos).

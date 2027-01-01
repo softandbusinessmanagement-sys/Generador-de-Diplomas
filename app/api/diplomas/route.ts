@@ -154,12 +154,14 @@ export async function POST(request: Request) {
         tipoDiploma: payload.tipoDiploma,
         rol: asNullable(payload.rol),
         codigoDiploma: diplomaCode,
-        evento: config.evento || payload.tema || payload.tituloLogro,
+        evento: payload.tema || config.evento || payload.tituloLogro,
         institucion: config.institucion,
         ciudad: config.ciudad,
         firmante: config.firmanteNombre,
         cargoFirmante: config.firmanteCargo,
-        programa: payload.escuelaProfesional || config.programa
+        programa: payload.escuelaProfesional || config.programa,
+        firmanteOrganizacion: config.firmanteOrganizacion,
+        fechaFirma: config.fechaFirma
       })
     );
 

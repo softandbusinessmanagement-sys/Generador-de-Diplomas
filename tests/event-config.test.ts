@@ -19,6 +19,8 @@ const festihackConfig: EventConfig = {
   ciudad: "Huancayo",
   firmanteNombre: "FELIPE NESTOR GUTARRA MEZA",
   firmanteCargo: "DECANO FACULTAD DE INGENIERIA",
+  firmanteOrganizacion: "UNIVERSIDAD CONTINENTAL SOCIEDAD ANONIMA CERRADA",
+  fechaFirma: "2026-06-11",
   tipoDocumento: "DIPLOMA"
 };
 
