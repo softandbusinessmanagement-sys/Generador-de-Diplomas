@@ -52,3 +52,13 @@
 - Ajustada CSP/X-Frame-Options para permitir la vista previa propia.
 
 - **Corrección de vista previa:** se reemplazó el HTML referencial por el render real de la plantilla DOCX institucional (`docx-preview`) en la vista en vivo y en la vista previa de diplomas emitidos.
+
+
+## Revisión de ejemplos UC (2026-12-31)
+
+- Revisados el respaldo FastAPI, la plantilla UC de 11 columnas y la plantilla dividida antigua.
+- Implementada la carga directa de la plantilla UC: DNI opcional, `Código Diploma` conservado, mapeo de `Tema` a título/logro y fecha de evento con alias correcto.
+- Añadida migración `20261231_soporte_plantilla_uc.sql` (DNI nullable y verificación por `codigo_diploma`).
+- Parser Excel reescrito para detectar la fila real de encabezados y conservar el número de fila de Excel.
+- Añadidas advertencias por fecha de evento posterior a la emisión y duplicados por Código Diploma.
+- Documento de revisión: `docs/REVISION_EJEMPLOS_UC.md`.

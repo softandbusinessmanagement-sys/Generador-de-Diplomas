@@ -625,3 +625,10 @@ textarea {
 .modal-card-wide {
   width: min(1040px, 96vw);
 }
+
+.row-warnings {
+  margin: 0.3rem 0 0;
+  padding-left: 1rem;
+  color: #90530f;
+  font-size: 0.78rem;
+}

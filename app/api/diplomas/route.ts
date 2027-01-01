@@ -29,7 +29,7 @@ type AdminDiplomaPageRow = {
   created_at: string;
   archivo_pdf_url: string | null;
   archivo_docx_url: string | null;
-  beneficiario_dni: string;
+  beneficiario_dni: string | null;
   beneficiario_nombre: string;
   total_count: number;
 };
@@ -115,7 +115,22 @@ export async function POST(request: Request) {
       return jsonError(500, "No se pudo registrar a la persona.");
     }
 
-    const diplomaCode = await buildUniqueDiplomaCode(supabase);
+    let diplomaCode: string;
+    if (payload.codigoDiploma) {
+      const { count: codeCount, error: codeError } = await supabase
+        .from("diplomas")
+        .select("*", { count: "exact", head: true })
+        .eq("codigo_diploma", payload.codigoDiploma);
+      if (codeError) {
+        return jsonError(500, "No se pudo verificar el código de diploma.");
+      }
+      if ((codeCount ?? 0) > 0) {
+        return jsonError(409, `Ya existe un diploma con el código "${payload.codigoDiploma}".`);
+      }
+      diplomaCode = payload.codigoDiploma;
+    } else {
+      diplomaCode = await buildUniqueDiplomaCode(supabase);
+    }
     const verificationCode = await buildUniqueVerificationCode(supabase);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
     const qrUrl = `${appUrl}/verificar?token=${verificationCode}`;

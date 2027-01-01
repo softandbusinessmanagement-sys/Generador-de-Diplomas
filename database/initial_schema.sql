@@ -31,7 +31,7 @@ WITH CHECK (true);
 -- ======================
 CREATE TABLE IF NOT EXISTS public.personas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  dni VARCHAR(8) NOT NULL UNIQUE,
+  dni VARCHAR(8) UNIQUE, -- opcional para plantillas UC que no incluyen DNI
   nombres VARCHAR(100) NOT NULL,
   apellido_paterno VARCHAR(100) NOT NULL,
   apellido_materno VARCHAR(100),
@@ -236,7 +236,7 @@ BEGIN
     END AS es_valido
   FROM public.diplomas d
   JOIN public.personas p ON p.id = d.persona_id
-  WHERE (p_input = p.dni OR p_input = d.codigo_verificacion)
+  WHERE (p_input = p.dni OR p_input = d.codigo_verificacion OR p_input = d.codigo_diploma)
     AND d.estado != 'anulado'
   LIMIT 1;
 END;

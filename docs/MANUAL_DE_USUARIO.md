@@ -65,6 +65,19 @@ Columnas principales:
 
 > El importador también reconoce encabezados canónicos sin tildes ni símbolos (`dni`, `nombres`, `apellido_paterno`, `tipo_diploma`, `titulo_o_logro`, `fecha_emision`, etc.) y detecta automáticamente la hoja que contiene la columna DNI.
 
+### Plantilla UC oficial de 11 columnas
+
+También se puede cargar directamente el Excel de trabajo UC:
+
+`Tipo_Doc`, `Nombres`, `Apellido Paterno`, `Apellido Materno`, `Rol`, `Tema`, `Escuela Profesional`, `Facultad`, `Fecha de Emisión`, `Fecha de Evento`, `Código Diploma`.
+
+- **DNI opcional:** esta plantilla no incluye DNI; la persona se registra sin DNI y no se bloquea la carga.
+- **Código Diploma:** si viene informado, se usa ese código para el DOCX/PDF y para la verificación pública (por ejemplo `UC-2024-001`). Si está vacío, se genera `UC-AAAA-XXXXXX`.
+- **Tema:** se usa para `[Tema]` de la plantilla DOCX y como título/logro del registro.
+- Si la fecha del evento es posterior a la de emisión, se muestra una **advertencia** (no bloquea la emisión).
+- Se aceptan archivos antiguos con la fila 1 en letras `A, B, C…` y los encabezados reales en la fila 2.
+- Para bases de datos existentes, aplicar `database/migrations/20261231_soporte_plantilla_uc.sql`.
+
 ### Paso 2 — Analizar el archivo (sin emitir)
 
 1. Seleccione el archivo en **Carga masiva desde Excel**.
@@ -105,7 +118,7 @@ Columnas principales:
 ## 5. Verificación pública
 
 - Abra `/verificar`.
-- Ingrese el DNI o el código de verificación del QR y presione **Verificar**.
+- Ingrese el DNI, el código de diploma (por ejemplo `UC-2024-001`) o el código de verificación del QR y presione **Verificar**.
 - También puede abrir directamente `/verificar?token=CODIGO` o `/verificar?dni=DNI`; el QR del PDF usa esta forma y verifica automáticamente.
 - Resultado válido: se muestran beneficiario, código de diploma, tipo/estado, título, carrera/modalidad, institución y fecha de emisión.
 - Si el diploma está anulado o no existe: **“Diploma no encontrado o invalidado.”**

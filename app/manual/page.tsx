@@ -115,8 +115,26 @@ export default function ManualPage() {
         <p className="muted">
           El importador reconoce tanto los encabezados legibles de la plantilla (<code>DNI (*)</code>,{" "}
           <code>Título o Logro (*)</code>) como encabezados canónicos (<code>dni</code>,{" "}
-          <code>titulo_o_logro</code>). También detecta automáticamente la hoja que contiene la columna DNI.
+          <code>titulo_o_logro</code>).
         </p>
+
+        <h3>Plantilla UC oficial (11 columnas)</h3>
+        <p>
+          También se puede cargar directamente el Excel de trabajo UC con las columnas:{" "}
+          <code>Tipo_Doc</code>, <code>Nombres</code>, <code>Apellido Paterno</code>,{" "}
+          <code>Apellido Materno</code>, <code>Rol</code>, <code>Tema</code>,{" "}
+          <code>Escuela Profesional</code>, <code>Facultad</code>, <code>Fecha de Emisión</code>,{" "}
+          <code>Fecha de Evento</code> y <code>Código Diploma</code>.
+        </p>
+        <ul>
+          <li>En esta plantilla el <strong>DNI no es obligatorio</strong>; si no viene, la persona se registra sin DNI.</li>
+          <li>
+            Si el Excel trae <strong>Código Diploma</strong>, se conserva ese código para el DOCX/PDF y la
+            verificación pública; si falta, el sistema genera <code>UC-AAAA-XXXXXX</code>.
+          </li>
+          <li>También se aceptan archivos antiguos cuya fila 1 sea <code>A, B, C…</code> y los encabezados reales estén en la fila 2.</li>
+          <li>Se marcan advertencias (sin bloquear) cuando la fecha del evento es posterior a la fecha de emisión.</li>
+        </ul>
 
         <h2>4. Listado, búsqueda y anulación</h2>
         <ul>

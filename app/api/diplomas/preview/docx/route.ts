@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         fechaEmision: data.fechaEmision || "Fecha de emisión",
         tipoDiploma: data.tipoDiploma || "CERTIFICADO",
         rol: data.rol || "Participante",
-        codigoDiploma: "VISTA-PREVIA"
+        codigoDiploma: data.codigoDiploma || "VISTA-PREVIA"
       })
     );
 

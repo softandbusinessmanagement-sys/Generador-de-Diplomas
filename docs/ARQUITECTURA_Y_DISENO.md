@@ -401,3 +401,19 @@ Seleccionar archivo
 - Lógica reutilizable en `lib/excel-import.ts` (`validateBulkRows`, `getBulkMaxRows`).
 - Los duplicados dentro del archivo no se emiten y se informan.
 - Los errores no detienen el lote: las filas válidas sí se generan y las fallidas se reportan por fila.
+
+
+---
+
+## 8. Compatibilidad con la plantilla UC y archivos de ejemplo (2026-12-31)
+
+- **Plantilla UC (`plantilla-diplomas-uc.xlsx`, 11 columnas)** soportada en carga masiva:
+  `Tipo_Doc`, `Nombres`, `Apellido Paterno`, `Apellido Materno`, `Rol`, `Tema`, `Escuela Profesional`, `Facultad`, `Fecha de Emisión`, `Fecha de Evento`, `Código Diploma`.
+- **DNI opcional en carga masiva:** `diplomaBulkSchema` permite DNI vacío; `personas.dni` es nullable en SQL; en el alta individual se sigue exigiendo DNI.
+- **Código Diploma informado:** si el Excel lo trae, se valida que no exista y se usa en DOCX/PDF/DB; si falta, se genera `UC-AAAA-XXXXXX`.
+- **Verificación pública:** la función `verify_diploma` busca por `dni`, `codigo_verificacion` o `codigo_diploma`; la UI acepta DNI, código de diploma o token QR.
+- **Migración:** `database/migrations/20261231_soporte_plantilla_uc.sql`.
+- **Parser de Excel robusto:** `readBulkWorkbook` busca la fila de encabezados reales en las primeras filas de cada hoja (soporta la plantilla UC, la plantilla general y archivos antiguos divididos con fila `A, B, C...`), y conserva el número de fila real de Excel.
+- **Advertencias:** fecha de evento posterior a la emisión se informa como advertencia sin bloquear.
+- **Duplicados:** por `Código Diploma` cuando existe; si no, por DNI/tipo/título/fecha/tema/fecha evento.
+- **Respaldo FastAPI antiguo:** contiene ejemplos de “Certificado de Título Profesional” con otros campos (`carrera`, `modalidad`, `titulo_trabajo`, `asesor`, `fecha`); se conserva como referencia histórica y no se mezcla con la plantilla UC. Detalle en `docs/REVISION_EJEMPLOS_UC.md`.

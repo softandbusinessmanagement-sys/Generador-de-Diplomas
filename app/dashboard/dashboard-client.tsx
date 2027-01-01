@@ -18,7 +18,7 @@ type DiplomaItem = {
   createdAt: string;
   hasPdf: boolean;
   hasDocx: boolean;
-  beneficiarioDni: string;
+  beneficiarioDni: string | null;
   beneficiarioNombre: string;
 };
 
@@ -31,6 +31,7 @@ type Stats = {
 
 type FormPreviewData = {
   tipoDiploma: string;
+  codigoDiploma: string;
   nombres: string;
   apellidoPaterno: string;
   apellidoMaterno: string;
@@ -59,6 +60,7 @@ const EMPTY_STATS: Stats = {
 
 const INITIAL_FORM_PREVIEW: FormPreviewData = {
   tipoDiploma: "CERTIFICADO",
+  codigoDiploma: "",
   nombres: "",
   apellidoPaterno: "",
   apellidoMaterno: "",
@@ -86,6 +88,7 @@ function readMessage(payload: unknown, fallback: string) {
 function readDiplomaPayload(formData: FormData) {
   return {
     dni: String(formData.get("dni") ?? ""),
+    codigoDiploma: String(formData.get("codigoDiploma") ?? ""),
     nombres: String(formData.get("nombres") ?? ""),
     apellidoPaterno: String(formData.get("apellidoPaterno") ?? ""),
     apellidoMaterno: String(formData.get("apellidoMaterno") ?? ""),
@@ -158,6 +161,7 @@ export function DashboardClient() {
     const formData = new FormData(event.currentTarget);
     setFormPreview({
       tipoDiploma: String(formData.get("tipoDiploma") ?? ""),
+      codigoDiploma: String(formData.get("codigoDiploma") ?? ""),
       nombres: String(formData.get("nombres") ?? ""),
       apellidoPaterno: String(formData.get("apellidoPaterno") ?? ""),
       apellidoMaterno: String(formData.get("apellidoMaterno") ?? ""),
@@ -311,6 +315,10 @@ export function DashboardClient() {
                 </datalist>
               </div>
               <div>
+                <label htmlFor="codigoDiploma">Código de diploma (opcional)</label>
+                <input id="codigoDiploma" name="codigoDiploma" placeholder="Se genera automáticamente si se deja vacío" maxLength={50} />
+              </div>
+              <div>
                 <label htmlFor="rol">Rol o participación</label>
                 <input id="rol" name="rol" placeholder="Ponente, participante, organizador…" />
               </div>
@@ -443,7 +451,7 @@ export function DashboardClient() {
                   <tr key={item.id}>
                     <td>
                       <strong>{item.beneficiarioNombre}</strong>
-                      <div className="muted">{item.beneficiarioDni}</div>
+                      <div className="muted">{item.beneficiarioDni || "Sin DNI"}</div>
                     </td>
                     <td>
                       <div>{item.codigoDiploma}</div>

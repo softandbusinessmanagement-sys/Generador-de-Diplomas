@@ -23,6 +23,10 @@
 | RF-015 | Carga masiva en dos pasos: analizar sin emitir y luego confirmar | Alta | Implementado |
 | RF-016 | Validación previa con resumen, errores por fila, detección de duplicados y reporte CSV | Alta | Implementado |
 | RF-017 | Límite configurable de filas por lote (`BULK_MAX_ROWS`) y resultados por fila | Media | Implementado |
+| RF-018 | Importar la plantilla UC de 11 columnas sin DNI y conservar `Código Diploma` | Alta | Implementado |
+| RF-019 | Verificación pública por DNI, código de verificación o código de diploma | Alta | Implementado |
+| RF-020 | Soportar archivos Excel antiguos con fila de letras `A, B, C...` antes de encabezados | Media | Implementado |
+| RF-021 | Advertir fecha de evento posterior a emisión sin bloquear la emisión | Baja | Implementado |
 
 ## 2. Requerimientos no funcionales
 

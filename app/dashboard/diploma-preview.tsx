@@ -4,6 +4,7 @@ import { DocxViewer } from "@/app/dashboard/docx-viewer";
 
 type DiplomaPreviewData = {
   tipoDiploma?: string | null;
+  codigoDiploma?: string | null;
   nombres?: string | null;
   apellidoPaterno?: string | null;
   apellidoMaterno?: string | null;

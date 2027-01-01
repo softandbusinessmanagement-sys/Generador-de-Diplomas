@@ -241,3 +241,23 @@ La primera versión de la vista previa usaba un HTML referencial propio, distint
 - La vista previa de diplomas emitidos ahora muestra el DOCX real (`/api/diplomas/[id]/docx`) en lugar del PDF resumido.
 - Se ajustó el escalado del visor para mostrar la página completa en el panel lateral y en el modal.
 - Pruebas añadidas: `POST /api/diplomas/preview/docx` con datos completos y parciales (2 casos nuevos, total **19/19** pruebas). E2E verificado con la plantilla renderizada en vivo, modal y vista previa de diploma emitido.
+
+
+---
+
+## 9. Revisión de los archivos de ejemplo y plantilla UC (2026-12-31)
+
+Se revisaron:
+
+- `/home/joseph/Descargas/DiplomasWeb-20261201T013414Z-1-001.zip` — respaldo FastAPI antiguo con 20 DOCX de ejemplo de Título Profesional (campos `carrera`, `modalidad`, `titulo_trabajo`, `asesor`, `fecha`); referencia histórica, no es la plantilla UC.
+- `/home/joseph/Descargas/plantilla-diplomas-uc.xlsx` — plantilla objetivo de 11 columnas y 13 filas de ejemplo; implementada.
+- `/home/joseph/Descargas/dividido_plantilla-diplomas.zip` — plantilla antigua dividida con fila de letras A..T antes de los encabezados; ahora el parser la soporta.
+
+Resultados con `plantilla-diplomas-uc.xlsx`:
+
+- 13 filas analizadas → **11 válidas, 2 con error (filas 13 y 14 por fechas 2024-11-32 y 2024-11-34), 0 duplicadas**.
+- Advertencias de fecha de evento posterior a emisión (por ejemplo fila 5).
+- Emisión de los 11 diplomas sin DNI conservando los códigos `UC-2024-001`…`UC-2024-011`.
+- Verificación pública de `UC-2024-001` correcta.
+
+Pruebas añadidas/actualizadas: `tests/excel-import.test.ts` (4 casos nuevos), fixture `tests/fixtures/plantilla-diplomas-uc.xlsx`, total **22/22 pruebas OK**; E2E con la plantilla UC completa OK.

@@ -34,6 +34,7 @@ Sistema de generación, gestión y verificación de diplomas para la Universidad
    - `database/initial_schema.sql`
    - `database/migrations/20260930_add_rol_to_diplomas.sql`
    - `database/migrations/20261012_admin_diplomas_search_pagination.sql`
+   - `database/migrations/20261231_soporte_plantilla_uc.sql` (DNI opcional y verificación por Código Diploma)
 4. Crea un usuario en Supabase Auth y agrega su perfil en `public.administradores` (necesario para `registrado_por`; no se usa login):
 
    ```sql
@@ -58,6 +59,8 @@ Sistema de generación, gestión y verificación de diplomas para la Universidad
 5. Usa **Vista previa** para ver el DOCX real de un diploma emitido (plantilla institucional); descarga DOCX/PDF o anula el registro.
 6. Verifica públicamente en `/verificar` (o escaneando el QR del PDF).
 
+La **plantilla UC oficial** (`plantilla-diplomas-uc.xlsx`) con columnas `Tipo_Doc`, `Nombres`, `Apellido Paterno`, `Apellido Materno`, `Rol`, `Tema`, `Escuela Profesional`, `Facultad`, `Fecha de Emisión`, `Fecha de Evento` y `Código Diploma` también se importa directamente: el DNI es opcional, se conserva el `Código Diploma` si viene informado y se puede verificar por ese código. Ver `docs/REVISION_EJEMPLOS_UC.md`.
+
 La plantilla Excel descargable incluye una fila de ejemplo en la hoja `DATOS` (primera hoja). Las columnas obligatorias son `dni`, `nombres`, `apellido_paterno`, `tipo_diploma`, `titulo_o_logro` y `fecha_emision`. El importador acepta tanto encabezados legibles (`DNI (*)`, `Título o Logro (*)`) como canónicos (`dni`, `titulo_o_logro`). Fechas: `AAAA-MM-DD`, `DD/MM/AAAA` o fecha válida de Excel. Elimina o reemplaza la fila de ejemplo antes de importar.
 
 ## Pruebas y calidad
@@ -81,4 +84,5 @@ npm audit --omit=dev
 - [Seguridad](docs/seguridad.md)
 - [Requerimientos](docs/requerimientos-sistema.md)
 - [Lógica de negocio](docs/LOGICA.md)
+- [Revisión de ejemplos y plantillas UC](docs/REVISION_EJEMPLOS_UC.md)
 - [Plan de acción](docs/plan-accion.md)

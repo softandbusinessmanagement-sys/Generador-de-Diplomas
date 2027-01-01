@@ -27,7 +27,8 @@ async function emitDiploma(options: {
   supabase: SupabaseClient;
   adminId: string;
   payload: {
-    dni: string;
+    dni?: string;
+    codigoDiploma?: string;
     nombres: string;
     apellidoPaterno: string;
     apellidoMaterno?: string;
@@ -55,7 +56,7 @@ async function emitDiploma(options: {
 
   try {
     const personaPayload = {
-      dni: payload.dni,
+      dni: asNullable(payload.dni),
       nombres: payload.nombres,
       apellido_paterno: payload.apellidoPaterno,
       apellido_materno: asNullable(payload.apellidoMaterno),
@@ -64,21 +65,35 @@ async function emitDiploma(options: {
       telefono: asNullable(payload.telefono)
     };
 
-    const { data: persona, error: personaError } = await supabase
-      .from("personas")
-      .upsert(personaPayload, { onConflict: "dni" })
-      .select("id")
-      .single();
+    const personaQuery = payload.dni
+      ? supabase.from("personas").upsert(personaPayload, { onConflict: "dni" })
+      : supabase.from("personas").insert(personaPayload);
+    const { data: persona, error: personaError } = await personaQuery.select("id").single();
 
     if (personaError || !persona) {
       return { ok: false, error: "no se pudo registrar la persona." };
     }
 
-    const diplomaCode = await buildUniqueDiplomaCode(supabase);
+    let diplomaCode: string;
+    if (payload.codigoDiploma) {
+      const { count: codeCount, error: codeError } = await supabase
+        .from("diplomas")
+        .select("*", { count: "exact", head: true })
+        .eq("codigo_diploma", payload.codigoDiploma);
+      if (codeError) {
+        return { ok: false, error: "no se pudo verificar el código de diploma." };
+      }
+      if ((codeCount ?? 0) > 0) {
+        return { ok: false, error: `el código de diploma "${payload.codigoDiploma}" ya existe.` };
+      }
+      diplomaCode = payload.codigoDiploma;
+    } else {
+      diplomaCode = await buildUniqueDiplomaCode(supabase);
+    }
     const verificationCode = await buildUniqueVerificationCode(supabase);
     const qrUrl = `${appUrl}/verificar?token=${verificationCode}`;
-    const pdfPath = buildDiplomaPdfPath(diplomaCode, payload.dni);
-    const docxPath = buildDiplomaDocxPath(diplomaCode, payload.dni);
+    const pdfPath = buildDiplomaPdfPath(diplomaCode, payload.dni ?? "sindni");
+    const docxPath = buildDiplomaDocxPath(diplomaCode, payload.dni ?? "sindni");
     const docxBytes = await buildDocxFromTemplate(
       buildTemplateData({
         nombres: payload.nombres,
@@ -215,9 +230,10 @@ export async function POST(request: Request) {
     const duplicateRows = validatedRows.filter(
       (row) => !row.valid && row.errors.some((error) => error.startsWith("Registro duplicado"))
     ).length;
-    const warnings = validatedRows.flatMap((row) =>
-      row.errors.map((error) => `Fila ${row.rowNumber}: ${error}`)
-    );
+    const warnings = validatedRows.flatMap((row) => [
+      ...row.errors.map((error) => `Fila ${row.rowNumber}: ${error}`),
+      ...row.warnings.map((warning) => `Fila ${row.rowNumber}: ${warning}`)
+    ]);
 
     if (mode === "preview") {
       return NextResponse.json({
@@ -233,6 +249,7 @@ export async function POST(request: Request) {
           rowNumber: row.rowNumber,
           valid: row.valid,
           errors: row.errors,
+          warnings: row.warnings,
           values: row.values
         }))
       });

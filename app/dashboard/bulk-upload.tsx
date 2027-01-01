@@ -6,8 +6,10 @@ type BulkPreviewRow = {
   rowNumber: number;
   valid: boolean;
   errors: string[];
+  warnings: string[];
   values: {
     dni: string;
+    codigoDiploma: string;
     nombres: string;
     apellidoPaterno: string;
     apellidoMaterno: string;
@@ -67,18 +69,30 @@ function csvCell(value: string) {
 
 function downloadErrorReport(preview: BulkPreviewResponse) {
   const rows = preview.rows.filter((row) => !row.valid);
-  const header = ["Fila", "DNI", "Beneficiario", "Tipo", "Título o logro", "Fecha de emisión", "Errores"];
+  const header = [
+    "Fila",
+    "DNI",
+    "Código",
+    "Beneficiario",
+    "Tipo",
+    "Título o logro",
+    "Fecha de emisión",
+    "Errores",
+    "Advertencias"
+  ];
   const lines = [
     header.map(csvCell).join(","),
     ...rows.map((row) =>
       [
         String(row.rowNumber),
         row.values.dni,
+        row.values.codigoDiploma,
         fullName(row.values),
         row.values.tipoDiploma,
         row.values.tituloLogro,
         row.values.fechaEmision,
-        row.errors.join(" | ")
+        row.errors.join(" | "),
+        (row.warnings ?? []).join(" | ")
       ]
         .map(csvCell)
         .join(",")
@@ -290,6 +304,7 @@ export function BulkUpload({ onProcessed }: { onProcessed: () => Promise<void> }
                 <tr>
                   <th>Fila</th>
                   <th>DNI</th>
+                  <th>Código</th>
                   <th>Beneficiario</th>
                   <th>Tipo</th>
                   <th>Título o logro / Tema</th>
@@ -302,6 +317,7 @@ export function BulkUpload({ onProcessed }: { onProcessed: () => Promise<void> }
                   <tr key={row.rowNumber} className={row.valid ? "" : "row-invalid"}>
                     <td>{row.rowNumber}</td>
                     <td>{row.values.dni || "—"}</td>
+                    <td>{row.values.codigoDiploma || "—"}</td>
                     <td>{fullName(row.values) || "—"}</td>
                     <td>{row.values.tipoDiploma || "—"}</td>
                     <td>
@@ -311,7 +327,20 @@ export function BulkUpload({ onProcessed }: { onProcessed: () => Promise<void> }
                     <td>{row.values.fechaEmision || "—"}</td>
                     <td>
                       {row.valid ? (
-                        <span className="badge ok">Válida</span>
+                        <div>
+                          {row.warnings?.length ? (
+                            <span className="badge warn">Válida con aviso</span>
+                          ) : (
+                            <span className="badge ok">Válida</span>
+                          )}
+                          {row.warnings?.length ? (
+                            <ul className="row-warnings">
+                              {row.warnings.map((rowWarning) => (
+                                <li key={rowWarning}>{rowWarning}</li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </div>
                       ) : (
                         <div>
                           <span className="badge danger">Con error</span>

@@ -11,7 +11,7 @@ type VerifyResult = {
   carrera: string | null;
   modalidad: string | null;
   institucionEmisora: string;
-  beneficiarioDni: string;
+  beneficiarioDni: string | null;
   beneficiarioNombre: string;
 };
 
@@ -76,12 +76,12 @@ export function VerifyClient({ initialQuery }: { initialQuery?: string }) {
         <p className="eyebrow">Verificación pública</p>
         <h1>Validar diploma digital</h1>
         <p className="muted" style={{ marginTop: "0.4rem" }}>
-          Ingrese DNI o código de verificación para validar autenticidad en tiempo real.
+          Ingrese DNI, código de diploma o código de verificación para validar autenticidad en tiempo real.
         </p>
         <form className="row" onSubmit={onSubmit} style={{ marginTop: "0.8rem" }}>
           <input
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="DNI o código de verificación"
+            placeholder="DNI, código de diploma o código de verificación"
             value={query}
           />
           <button className="button primary" disabled={loading} type="submit">
@@ -94,7 +94,8 @@ export function VerifyClient({ initialQuery }: { initialQuery?: string }) {
         <section className="card grid" style={{ gap: "0.75rem" }}>
           <h2>Diploma válido</h2>
           <p>
-            <strong>Beneficiario:</strong> {result.beneficiarioNombre} ({result.beneficiarioDni})
+            <strong>Beneficiario:</strong> {result.beneficiarioNombre}
+            {result.beneficiarioDni ? ` (${result.beneficiarioDni})` : ""}
           </p>
           <p>
             <strong>Código diploma:</strong> {result.codigoDiploma}

@@ -4,7 +4,7 @@ const dniSchema = z
   .string()
   .trim()
   .regex(/^[0-9]{8}$/, "El DNI debe tener exactamente 8 dígitos numéricos.")
-  .transform((val) => val.padStart(8, '0')); // Asegurar 8 dígitos con ceros iniciales
+  .transform((val) => val.padStart(8, "0"));
 
 const isoDateSchema = z
   .string()
@@ -28,8 +28,10 @@ const optionalText = (maxLength: number) =>
 
 const optionalIsoDateSchema = z.preprocess(emptyToUndefined, isoDateSchema.optional());
 
-export const diplomaCreateSchema = z.object({
-  dni: dniSchema,
+const codigoDiplomaSchema = optionalText(50);
+
+const commonFields = {
+  codigoDiploma: codigoDiplomaSchema,
   nombres: z.string().trim().min(2).max(100),
   apellidoPaterno: z.string().trim().min(2).max(100),
   apellidoMaterno: optionalText(100),
@@ -49,6 +51,20 @@ export const diplomaCreateSchema = z.object({
   fechaEvento: optionalIsoDateSchema,
   numeroResolucion: optionalText(100),
   observaciones: optionalText(1500)
+};
+
+export const diplomaCreateSchema = z.object({
+  dni: dniSchema,
+  ...commonFields
+});
+
+/**
+ * Esquema para carga masiva: acepta la plantilla UC que no tiene columna DNI.
+ * El DNI queda opcional; el resto de reglas es igual al registro individual.
+ */
+export const diplomaBulkSchema = z.object({
+  dni: z.preprocess(emptyToUndefined, dniSchema.optional()),
+  ...commonFields
 });
 
 export const diplomaUpdateSchema = diplomaCreateSchema
@@ -79,6 +95,7 @@ export function normalizeDiplomaInput(payload: unknown) {
 
   return {
     dni: toTrimmedString(data.dni),
+    codigoDiploma: toTrimmedString(data.codigoDiploma),
     nombres: toTrimmedString(data.nombres),
     apellidoPaterno: toTrimmedString(data.apellidoPaterno),
     apellidoMaterno: toTrimmedString(data.apellidoMaterno),
