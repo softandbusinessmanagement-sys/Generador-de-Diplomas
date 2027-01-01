@@ -14,7 +14,16 @@
 
 ---
 
-## 2. Registrar un diploma individual
+## 2. Configurar el evento y la institución
+
+En el panel, sección **Configuración del evento e institución**, se guardan los datos repetitivos del evento: institución, facultad, programa académico, evento, fecha del evento, fecha de emisión, ciudad, firmante, cargo y tipo de documento por defecto.
+
+- Se aplican como predeterminados en la vista previa y al emitir cuando el formulario o Excel no traen esos campos.
+- Ejemplo: `FESTIHACK | DEVFEST - HUANCAYO 2025`, fecha de evento `2025-11-15`, fecha de emisión `2026-06-09`, Facultad `Ingeniería`, Programa `Ingeniería de Sistemas e Informática`, Ciudad `Huancayo`, firmante `FELIPE NESTOR GUTARRA MEZA`.
+- La plantilla institucional tiene 2 páginas: anverso y reverso; conserva las dimensiones originales y el logo.
+- Análisis del lote FESTIHACK en `docs/ANALISIS_FESTIHACK_DEVFEST.md`.
+
+## 3. Registrar un diploma individual
 
 1. En la sección **Registrar diploma individual**, complete el formulario.
 2. Campos obligatorios:
@@ -37,7 +46,7 @@
 
 ---
 
-## 3. Carga masiva desde Excel
+## 4. Carga masiva desde Excel
 
 La carga masiva funciona en **dos pasos** para evitar emisiones accidentales:
 
@@ -102,7 +111,7 @@ También se puede cargar directamente el Excel de trabajo UC:
 
 ---
 
-## 4. Listado, búsqueda y anulación
+## 5. Listado, búsqueda y anulación
 
 - El listado muestra 25 resultados por página. Use **Anterior** / **Siguiente**.
 - Busque por DNI, nombre, código de diploma, código de verificación o título.
@@ -115,7 +124,7 @@ También se puede cargar directamente el Excel de trabajo UC:
 
 ---
 
-## 5. Verificación pública
+## 6. Verificación pública
 
 - Abra `/verificar`.
 - Ingrese el DNI, el código de diploma (por ejemplo `UC-2024-001`) o el código de verificación del QR y presione **Verificar**.
@@ -126,7 +135,7 @@ También se puede cargar directamente el Excel de trabajo UC:
 
 ---
 
-## 6. Preguntas frecuentes y errores
+## 7. Preguntas frecuentes y errores
 
 | Mensaje / situación | Causa y solución |
 |---|---|
@@ -141,7 +150,7 @@ También se puede cargar directamente el Excel de trabajo UC:
 
 ---
 
-## 7. Buenas prácticas
+## 8. Buenas prácticas
 
 1. Revise la vista previa antes de registrar o confirmar una carga.
 2. No comparta la URL `/panel`; el acceso está abierto en esta etapa.

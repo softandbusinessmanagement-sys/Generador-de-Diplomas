@@ -62,3 +62,11 @@
 - Parser Excel reescrito para detectar la fila real de encabezados y conservar el número de fila de Excel.
 - Añadidas advertencias por fecha de evento posterior a la emisión y duplicados por Código Diploma.
 - Documento de revisión: `docs/REVISION_EJEMPLOS_UC.md`.
+
+
+## Plantilla de dos páginas y configuración del evento (2026-12-31)
+
+- Corregida la plantilla DOCX a 2 páginas: anverso y reverso, conservando dimensiones y logo.
+- Añadida configuración del evento en el panel (tabla `configuracion_evento`, API `/api/configuracion`, tarjeta en `/panel`).
+- Aplicados los valores del evento como predeterminados en vista previa, emisión individual y carga masiva.
+- Revisados 396 PDFs de FESTIHACK DEVFEST y documentado el análisis en `docs/ANALISIS_FESTIHACK_DEVFEST.md`.

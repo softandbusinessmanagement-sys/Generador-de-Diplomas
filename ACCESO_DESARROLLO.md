@@ -37,6 +37,7 @@ En SQL Editor ejecuta en este orden:
 2. `database/migrations/20260930_add_rol_to_diplomas.sql`
 3. `database/migrations/20261012_admin_diplomas_search_pagination.sql`
 4. `database/migrations/20261231_soporte_plantilla_uc.sql` (DNI opcional y verificación por Código Diploma)
+5. `database/migrations/20261231_configuracion_evento.sql` (tabla de configuración del evento)
 
 Luego crea un usuario en **Authentication → Users** y su perfil administrador:
 

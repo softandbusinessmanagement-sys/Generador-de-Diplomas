@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import type { z } from "zod";
 import { diplomaBulkSchema } from "./validation";
+import { applyEventDefaults, type EventConfig } from "./event-config";
 
 export const MAX_BULK_FILE_SIZE = 10 * 1024 * 1024;
 export const DEFAULT_BULK_MAX_ROWS = 300;
@@ -37,7 +38,12 @@ const ALIASES: Record<string, string[]> = {
     "codigo_de_diploma",
     "codigo_documento",
     "codigo_doc",
-    "nro_codigo"
+    "nro_codigo",
+    "diploma_n",
+    "diploma_nro",
+    "numero_diploma",
+    "nro_diploma",
+    "numero_de_diploma"
   ],
   nombres: ["nombres", "nombre"],
   apellidoPaterno: ["apellido_paterno", "apellidos", "apellido_paterno_s"],
@@ -158,7 +164,7 @@ export function normalizeBulkRow(row: BulkRow) {
     apellidoMaterno: getCell(normalized, ALIASES.apellidoMaterno),
     correo: getCell(normalized, ALIASES.correo),
     telefono: getCell(normalized, ALIASES.telefono),
-    tipoDiploma: getCell(normalized, ALIASES.tipoDiploma) || "CERTIFICADO",
+    tipoDiploma: getCell(normalized, ALIASES.tipoDiploma),
     rol: getCell(normalized, ALIASES.rol),
     categoria: getCell(normalized, ALIASES.categoria),
     tituloLogro,
@@ -265,7 +271,7 @@ export type BulkValidatedRow = {
   parsed: ParsedBulkDiploma | null;
 };
 
-export function validateBulkRows(rawRows: BulkRow[]): BulkValidatedRow[] {
+export function validateBulkRows(rawRows: BulkRow[], config?: EventConfig): BulkValidatedRow[] {
   const seen = new Map<string, number>();
   const results: BulkValidatedRow[] = [];
 
@@ -276,7 +282,10 @@ export function validateBulkRows(rawRows: BulkRow[]): BulkValidatedRow[] {
         ? rawRow.__rowNumber
         : i + 2;
 
-    const normalized = normalizeBulkRow(rawRow);
+    const baseRow = normalizeBulkRow(rawRow);
+    const normalized = config
+      ? applyEventDefaults(baseRow, config)
+      : { ...baseRow, tipoDiploma: baseRow.tipoDiploma || "CERTIFICADO" };
     const parsed = diplomaBulkSchema.safeParse(normalized);
     const errors = parsed.success
       ? []

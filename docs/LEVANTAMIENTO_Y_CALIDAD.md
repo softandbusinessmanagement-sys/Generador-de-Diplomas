@@ -261,3 +261,33 @@ Resultados con `plantilla-diplomas-uc.xlsx`:
 - Verificación pública de `UC-2024-001` correcta.
 
 Pruebas añadidas/actualizadas: `tests/excel-import.test.ts` (4 casos nuevos), fixture `tests/fixtures/plantilla-diplomas-uc.xlsx`, total **22/22 pruebas OK**; E2E con la plantilla UC completa OK.
+
+
+---
+
+## 10. Plantilla de dos páginas y configuración del evento (2026-12-31)
+
+### Correcciones de la plantilla
+
+- Se corrigió `templates/diploma-template.docx`: ahora tiene exactamente **2 páginas** (anverso y reverso) en lugar de 3 secciones/páginas con contenido mezclado y páginas en blanco.
+- Se conservaron dimensiones originales (horizontal 15840×12240 twips) y las formas/logo originales del DOCX; solo se insertó el salto de página entre anverso y reverso y se eliminaron las secciones sobrantes.
+- Prueba añadida en `tests/generators.test.ts`: valida 1 salto de página, 1 `sectPr`, dimensiones y posición anverso/reverso. Render verificado con `docx-preview` (2 páginas; página 1 sin tabla, página 2 con tabla+texto legal).
+
+### Configuración del evento
+
+- Nueva tabla `configuracion_evento` + migración `20261231_configuracion_evento.sql`.
+- API `GET/PUT /api/configuracion`, tarjeta en `/panel`, aplicación de defaults en vista previa/emisión/carga masiva.
+- Nuevos marcadores de plantilla para evento, institución, ciudad, firmante, cargo y programa.
+
+### Análisis FESTIHACK DEVFEST
+
+- Se revisaron 396 PDFs firmados, 2 páginas cada uno (Letter horizontal).
+- Datos repetidos: Universidad Continental, Facultad Ingeniería, Programa Ingeniería de Sistemas e Informática, evento `FESTIHACK | DEVFEST - HUANCAYO 2025`, fecha evento 15/11/2025, fecha diploma 09/06/2026, ciudad Huancayo, firmante Felipe Nestor Gutarra Meza, cargo Decano Facultad de Ingeniería, tipo DIPLOMA.
+- Variables: nombre completo, rol y número consecutivo 001–396; roles: 387 PARTICIPANTE, 3 ORGANIZADORA, 2 ORGANIZADOR, 3 PONENTE, 1 APOYO.
+- Hallazgos de calidad: 393 nombres únicos (3 repetidos), numeración completa sin huecos, desfase de numeración de archivos en serie 2 (+9), archivo 005 con salto de línea en el reverso.
+- Documento completo: `docs/ANALISIS_FESTIHACK_DEVFEST.md`.
+
+### Pruebas actuales
+
+- `npm test`: **27/27 OK** (incluye 4 casos nuevos de configuración del evento y 1 de plantilla de 2 páginas).
+- E2E Playwright: guardar configuración del evento y verla reflejada en la vista previa; resto de flujos y plantilla UC OK.

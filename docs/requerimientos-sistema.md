@@ -27,6 +27,9 @@
 | RF-019 | Verificación pública por DNI, código de verificación o código de diploma | Alta | Implementado |
 | RF-020 | Soportar archivos Excel antiguos con fila de letras `A, B, C...` antes de encabezados | Media | Implementado |
 | RF-021 | Advertir fecha de evento posterior a emisión sin bloquear la emisión | Baja | Implementado |
+| RF-022 | Configurar en el panel los datos repetitivos del evento (institución, facultad, programa, evento, fechas, ciudad, firmante, tipo) | Alta | Implementado |
+| RF-023 | Aplicar la configuración del evento como predeterminada en vista previa, emisión individual y carga masiva | Alta | Implementado |
+| RF-024 | Plantilla institucional de 2 páginas (anverso y reverso) conservando dimensiones y logo | Alta | Implementado |
 
 ## 2. Requerimientos no funcionales
 

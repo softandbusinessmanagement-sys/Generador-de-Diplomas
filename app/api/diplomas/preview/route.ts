@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getPanelSupabase } from "@/lib/panel";
+import { applyEventDefaults } from "@/lib/event-config";
+import { getEventConfig } from "@/lib/event-config-server";
 import { asNullable, diplomaCreateSchema, normalizeDiplomaInput } from "@/lib/validation";
 import { handleRouteError, jsonError } from "@/lib/http";
 import { buildDiplomaPdf } from "@/lib/pdf-diploma";
@@ -11,9 +12,6 @@ const DEFAULT_INSTITUTION = "Universidad Continental";
 
 export async function POST(request: Request) {
   try {
-    // Fuerza la validación temprana de configuración del servidor, sin tocar la BD.
-    getPanelSupabase();
-
     const body = await request.json();
     const parsed = diplomaCreateSchema.safeParse(normalizeDiplomaInput(body));
     if (!parsed.success) {
@@ -22,7 +20,8 @@ export async function POST(request: Request) {
       return jsonError(422, field ? `${String(field)}: ${issue.message}` : issue?.message ?? "Datos inválidos.");
     }
 
-    const payload = parsed.data;
+    const config = await getEventConfig();
+    const payload = applyEventDefaults(parsed.data, config);
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
     const pdfBytes = await buildDiplomaPdf({
       codigoDiploma: "VISTA-PREVIA",
@@ -41,7 +40,7 @@ export async function POST(request: Request) {
       tema: asNullable(payload.tema),
       fechaEvento: asNullable(payload.fechaEvento),
       fechaEmision: payload.fechaEmision,
-      institucionEmisora: DEFAULT_INSTITUTION
+      institucionEmisora: config.institucion || DEFAULT_INSTITUTION
     });
 
     return new NextResponse(Buffer.from(pdfBytes), {

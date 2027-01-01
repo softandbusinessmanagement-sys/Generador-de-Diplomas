@@ -11,6 +11,8 @@ import {
 import { buildDocxFromTemplate, buildTemplateData } from "@/lib/docx-template";
 import { buildDiplomaPdf } from "@/lib/pdf-diploma";
 import { buildDiplomaDocxPath, buildDiplomaPdfPath, getDiplomaBucket } from "@/lib/storage";
+import { applyEventDefaults } from "@/lib/event-config";
+import { getEventConfig } from "@/lib/event-config-server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -94,7 +96,8 @@ export async function POST(request: Request) {
       return jsonError(422, formatValidationError(parsed.error));
     }
 
-    const payload = parsed.data;
+    const config = await getEventConfig(supabase);
+    const payload = applyEventDefaults(parsed.data, config);
     const personaPayload = {
       dni: payload.dni,
       nombres: payload.nombres,
@@ -150,7 +153,13 @@ export async function POST(request: Request) {
         fechaEmision: payload.fechaEmision,
         tipoDiploma: payload.tipoDiploma,
         rol: asNullable(payload.rol),
-        codigoDiploma: diplomaCode
+        codigoDiploma: diplomaCode,
+        evento: config.evento || payload.tema || payload.tituloLogro,
+        institucion: config.institucion,
+        ciudad: config.ciudad,
+        firmante: config.firmanteNombre,
+        cargoFirmante: config.firmanteCargo,
+        programa: payload.escuelaProfesional || config.programa
       })
     );
 
@@ -183,7 +192,7 @@ export async function POST(request: Request) {
       tema: asNullable(payload.tema),
       fechaEvento: asNullable(payload.fechaEvento),
       fechaEmision: payload.fechaEmision,
-      institucionEmisora: DEFAULT_INSTITUTION
+      institucionEmisora: config.institucion || DEFAULT_INSTITUTION
     });
 
     const { error: uploadPdfError } = await supabase.storage.from(bucket).upload(pdfPath, pdfBytes, {
@@ -211,7 +220,7 @@ export async function POST(request: Request) {
         categoria: asNullable(payload.categoria),
         titulo_o_logro: payload.tituloLogro,
         descripcion: asNullable(payload.descripcion),
-        institucion_emisora: DEFAULT_INSTITUTION,
+        institucion_emisora: config.institucion || DEFAULT_INSTITUTION,
         facultad: asNullable(payload.facultad),
         escuela_profesional: asNullable(payload.escuelaProfesional),
         carrera: asNullable(payload.carrera),

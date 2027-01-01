@@ -8,6 +8,7 @@ type DocxViewerProps = {
   debounceMs?: number;
   fitWidth?: boolean;
   className?: string;
+  refreshKey?: string | number;
 };
 
 /**
@@ -15,7 +16,7 @@ type DocxViewerProps = {
  * - Si recibe `data`, pide la vista previa a /api/diplomas/preview/docx.
  * - Si recibe `url`, descarga y muestra ese DOCX (por ejemplo uno ya emitido).
  */
-export function DocxViewer({ data, url, debounceMs = 350, fitWidth = false, className }: DocxViewerProps) {
+export function DocxViewer({ data, url, debounceMs = 350, fitWidth = false, className, refreshKey }: DocxViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +92,7 @@ export function DocxViewer({ data, url, debounceMs = 350, fitWidth = false, clas
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [payloadKey, url, debounceMs, fitWidth]);
+  }, [payloadKey, url, debounceMs, fitWidth, refreshKey]);
 
   return (
     <div className={`docx-viewer ${className ?? ""}`} aria-busy={status === "loading"}>

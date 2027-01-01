@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { buildDocxFromTemplate, buildTemplateData } from "@/lib/docx-template";
 import { normalizeDiplomaInput } from "@/lib/validation";
+import { applyEventDefaults } from "@/lib/event-config";
+import { getEventConfig } from "@/lib/event-config-server";
 import { handleRouteError } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +17,8 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const data = normalizeDiplomaInput(body);
+    const config = await getEventConfig();
+    const data = applyEventDefaults(normalizeDiplomaInput(body), config);
 
     const docxBytes = await buildDocxFromTemplate(
       buildTemplateData({
@@ -30,7 +33,13 @@ export async function POST(request: Request) {
         fechaEmision: data.fechaEmision || "Fecha de emisión",
         tipoDiploma: data.tipoDiploma || "CERTIFICADO",
         rol: data.rol || "Participante",
-        codigoDiploma: data.codigoDiploma || "VISTA-PREVIA"
+        codigoDiploma: data.codigoDiploma || "VISTA-PREVIA",
+        evento: config.evento || data.tema || data.tituloLogro || "Evento",
+        institucion: config.institucion,
+        ciudad: config.ciudad,
+        firmante: config.firmanteNombre,
+        cargoFirmante: config.firmanteCargo,
+        programa: data.escuelaProfesional || config.programa
       })
     );
 

@@ -13,6 +13,8 @@ import {
   readBulkWorkbook,
   validateBulkRows
 } from "@/lib/excel-import";
+import { getEventConfig } from "@/lib/event-config-server";
+import type { EventConfig } from "@/lib/event-config";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -51,8 +53,9 @@ async function emitDiploma(options: {
   };
   appUrl: string;
   bucket: string;
+  config: EventConfig;
 }): Promise<{ ok: true; codigoDiploma: string } | { ok: false; error: string }> {
-  const { supabase, adminId, payload, appUrl, bucket } = options;
+  const { supabase, adminId, payload, appUrl, bucket, config } = options;
 
   try {
     const personaPayload = {
@@ -107,7 +110,13 @@ async function emitDiploma(options: {
         fechaEmision: payload.fechaEmision,
         tipoDiploma: payload.tipoDiploma,
         rol: asNullable(payload.rol),
-        codigoDiploma: diplomaCode
+        codigoDiploma: diplomaCode,
+        evento: config.evento || payload.tema || payload.tituloLogro,
+        institucion: config.institucion,
+        ciudad: config.ciudad,
+        firmante: config.firmanteNombre,
+        cargoFirmante: config.firmanteCargo,
+        programa: payload.escuelaProfesional || config.programa
       })
     );
 
@@ -137,7 +146,7 @@ async function emitDiploma(options: {
       tema: asNullable(payload.tema),
       fechaEvento: asNullable(payload.fechaEvento),
       fechaEmision: payload.fechaEmision,
-      institucionEmisora: DEFAULT_INSTITUTION
+      institucionEmisora: config.institucion || DEFAULT_INSTITUTION
     });
 
     const { error: uploadPdfError } = await supabase.storage.from(bucket).upload(pdfPath, pdfBytes, {
@@ -160,7 +169,7 @@ async function emitDiploma(options: {
       categoria: asNullable(payload.categoria),
       titulo_o_logro: payload.tituloLogro,
       descripcion: asNullable(payload.descripcion),
-      institucion_emisora: DEFAULT_INSTITUTION,
+      institucion_emisora: config.institucion || DEFAULT_INSTITUTION,
       facultad: asNullable(payload.facultad),
       escuela_profesional: asNullable(payload.escuelaProfesional),
       carrera: asNullable(payload.carrera),
@@ -224,7 +233,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const validatedRows = validateBulkRows(rawRows);
+    const config = await getEventConfig();
+    const validatedRows = validateBulkRows(rawRows, config);
     const validRows = validatedRows.filter((row) => row.valid);
     const invalidRows = validatedRows.length - validRows.length;
     const duplicateRows = validatedRows.filter(
@@ -293,7 +303,8 @@ export async function POST(request: Request) {
         adminId,
         payload: row.parsed,
         appUrl,
-        bucket
+        bucket,
+        config
       });
 
       if (!emitted.ok) {

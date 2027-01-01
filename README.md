@@ -35,6 +35,7 @@ Sistema de generación, gestión y verificación de diplomas para la Universidad
    - `database/migrations/20260930_add_rol_to_diplomas.sql`
    - `database/migrations/20261012_admin_diplomas_search_pagination.sql`
    - `database/migrations/20261231_soporte_plantilla_uc.sql` (DNI opcional y verificación por Código Diploma)
+   - `database/migrations/20261231_configuracion_evento.sql` (configuración del evento en el panel)
 4. Crea un usuario en Supabase Auth y agrega su perfil en `public.administradores` (necesario para `registrado_por`; no se usa login):
 
    ```sql
@@ -50,7 +51,8 @@ Sistema de generación, gestión y verificación de diplomas para la Universidad
 ## Uso
 
 1. Abre `/panel` (manual dentro de la aplicación: `/manual`).
-2. **Registro individual:** completa el formulario, revisa la **vista previa en vivo de la plantilla DOCX institucional**, usa **Ampliar vista previa** si deseas verla en grande, y pulsa **Registrar diploma**.
+2. Revisa **Configuración del evento e institución**: evento, fechas, facultad, programa, ciudad y firmante se reutilizan por defecto en la vista previa y las emisiones.
+3. **Registro individual:** completa el formulario, revisa la **vista previa en vivo de la plantilla DOCX institucional** (anverso y reverso, 2 páginas), usa **Ampliar vista previa** si deseas verla en grande, y pulsa **Registrar diploma**.
 3. **Carga masiva en dos pasos:**
    - Descarga la plantilla Excel, completa la hoja `DATOS` y súbela.
    - Pulsa **Analizar archivo** para ver el resumen (válidas / con errores / duplicadas), la tabla de filas y descargar el reporte CSV de errores si lo hay.
@@ -85,4 +87,5 @@ npm audit --omit=dev
 - [Requerimientos](docs/requerimientos-sistema.md)
 - [Lógica de negocio](docs/LOGICA.md)
 - [Revisión de ejemplos y plantillas UC](docs/REVISION_EJEMPLOS_UC.md)
+- [Análisis FESTIHACK DEVFEST](docs/ANALISIS_FESTIHACK_DEVFEST.md)
 - [Plan de acción](docs/plan-accion.md)

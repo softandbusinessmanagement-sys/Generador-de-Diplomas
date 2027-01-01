@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BulkUpload } from "@/app/dashboard/bulk-upload";
 import { DiplomaPreview } from "@/app/dashboard/diploma-preview";
 import { DocxViewer } from "@/app/dashboard/docx-viewer";
+import { EventConfigCard } from "@/app/dashboard/event-config-card";
 
 type DiplomaItem = {
   id: string;
@@ -123,6 +124,7 @@ export function DashboardClient() {
   const [error, setError] = useState<string | null>(null);
   const [formPreview, setFormPreview] = useState<FormPreviewData>(INITIAL_FORM_PREVIEW);
   const [documentPreview, setDocumentPreview] = useState<DocumentPreviewState | null>(null);
+  const [configVersion, setConfigVersion] = useState(0);
 
   const refreshAll = useCallback(async () => {
     setError(null);
@@ -278,6 +280,8 @@ export function DashboardClient() {
         </div>
       </section>
 
+      <EventConfigCard onSaved={() => setConfigVersion((value) => value + 1)} />
+
       <section className="card">
         <h2>Registrar diploma individual</h2>
         <p className="muted" style={{ marginTop: "0.3rem" }}>
@@ -406,7 +410,7 @@ export function DashboardClient() {
             </div>
           </form>
           <aside className="preview-panel" aria-label="Vista previa en vivo">
-            <DiplomaPreview data={formPreview} />
+            <DiplomaPreview data={formPreview} refreshKey={configVersion} />
           </aside>
         </div>
       </section>

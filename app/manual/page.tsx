@@ -30,7 +30,20 @@ export default function ManualPage() {
           No comparta el enlace públicamente sin protección adicional.
         </p>
 
-        <h2>2. Registrar un diploma individual</h2>
+        <h2>2. Configurar el evento y la institución</h2>
+        <p>
+          En la sección <strong>Configuración del evento e institución</strong> del panel se guardan los datos
+          que se repiten en todos los documentos de un evento: institución, facultad, programa académico,
+          nombre del evento, fechas del evento y de emisión, ciudad, firmante, cargo y tipo de documento por
+          defecto.
+        </p>
+        <ul>
+          <li>Estos valores se usan como predeterminados en la vista previa y al emitir cuando el formulario o el Excel no traen esos datos.</li>
+          <li>Ejemplo real: <code>FESTIHACK | DEVFEST - HUANCAYO 2025</code>, evento del 15/11/2025, emisión 09/06/2026, facultad Ingeniería, programa Ingeniería de Sistemas e Informática, ciudad Huancayo.</li>
+          <li>La plantilla institucional tiene exactamente <strong>2 páginas</strong>: anverso y reverso, conservando dimensiones y logo.</li>
+        </ul>
+
+        <h2>3. Registrar un diploma individual</h2>
         <ol>
           <li>Complete el formulario <strong>Registrar diploma individual</strong>.</li>
           <li>
@@ -53,7 +66,7 @@ export default function ManualPage() {
           </li>
         </ol>
 
-        <h2 id="carga-masiva">3. Carga masiva desde Excel</h2>
+        <h2 id="carga-masiva">4. Carga masiva desde Excel</h2>
         <p>
           La carga masiva trabaja en <strong>dos pasos</strong>: primero analiza el archivo sin emitir nada y
           muestra una vista previa con errores; después usted confirma la generación.
@@ -136,7 +149,7 @@ export default function ManualPage() {
           <li>Se marcan advertencias (sin bloquear) cuando la fecha del evento es posterior a la fecha de emisión.</li>
         </ul>
 
-        <h2>4. Listado, búsqueda y anulación</h2>
+        <h2>5. Listado, búsqueda y anulación</h2>
         <ul>
           <li>Busque por DNI, nombre, código de diploma, código de verificación o título.</li>
           <li>Use <strong>Anterior</strong> y <strong>Siguiente</strong> para navegar de 25 en 25.</li>
@@ -150,7 +163,7 @@ export default function ManualPage() {
           </li>
         </ul>
 
-        <h2>5. Verificación pública</h2>
+        <h2>6. Verificación pública</h2>
         <p>
           Cualquier persona puede entrar a <code>/verificar</code> e ingresar un DNI o el código de
           verificación del QR. El QR del PDF abre automáticamente{" "}
@@ -159,7 +172,7 @@ export default function ManualPage() {
         </p>
         <p>El endpoint público permite hasta 20 consultas por minuto por dirección IP.</p>
 
-        <h2>6. Errores frecuentes</h2>
+        <h2>7. Errores frecuentes</h2>
         <ul>
           <li><strong>“El archivo no contiene una hoja con columna DNI válida”</strong>: revise que la hoja tenga el encabezado DNI y datos debajo.</li>
           <li><strong>“El archivo supera el límite de 10 MB”</strong>: divida el archivo o reduzca columnas vacías.</li>
@@ -169,7 +182,7 @@ export default function ManualPage() {
           <li><strong>El panel no guarda datos</strong>: revise que <code>SUPABASE_SERVICE_ROLE_KEY</code> esté configurada en el servidor y que el proyecto Supabase tenga el esquema aplicado.</li>
         </ul>
 
-        <h2>7. Recomendaciones de uso</h2>
+        <h2>8. Recomendaciones de uso</h2>
         <ul>
           <li>Revise siempre la vista previa antes de registrar o confirmar una carga masiva.</li>
           <li>Descargue y conserve los reportes de errores para corregir los Excel.</li>

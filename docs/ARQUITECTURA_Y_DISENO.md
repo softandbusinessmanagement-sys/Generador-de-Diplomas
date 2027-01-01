@@ -417,3 +417,17 @@ Seleccionar archivo
 - **Advertencias:** fecha de evento posterior a la emisión se informa como advertencia sin bloquear.
 - **Duplicados:** por `Código Diploma` cuando existe; si no, por DNI/tipo/título/fecha/tema/fecha evento.
 - **Respaldo FastAPI antiguo:** contiene ejemplos de “Certificado de Título Profesional” con otros campos (`carrera`, `modalidad`, `titulo_trabajo`, `asesor`, `fecha`); se conserva como referencia histórica y no se mezcla con la plantilla UC. Detalle en `docs/REVISION_EJEMPLOS_UC.md`.
+
+
+---
+
+## 9. Configuración del evento y plantilla de dos páginas (2026-12-31)
+
+- **Tabla `public.configuracion_evento`** (fila única `id = 1`): institución, facultad, programa, evento, fecha_evento, fecha_emision, ciudad, firmante_nombre, firmante_cargo, tipo_documento. Solo accesible por service role (RLS sin políticas públicas).
+- **API:** `GET /api/configuracion` y `PUT /api/configuracion`; validación Zod en `lib/event-config.ts`; lectura en servidor `lib/event-config-server.ts`.
+- **Panel:** componente `app/dashboard/event-config-card.tsx` (“Configuración del evento e institución”).
+- **Aplicación de defaults:** `applyEventDefaults` completa tipo, facultad, escuela/programa, tema/evento, fecha de evento, fecha de emisión y título en emisión individual, vista previa, PDF y carga masiva (`validateBulkRows(rawRows, config)`).
+- **Marcadores nuevos de plantilla:** `[Evento]`, `[Institucion]`, `[Ciudad]`, `[Firmante]`, `[NombreFirmante]`, `[CargoFirmante]`, `[Programa]`.
+- **Plantilla DOCX de 2 páginas:** `templates/diploma-template.docx` reestructurada para que la página 1 sea solo el anverso (certificado) y la página 2 el reverso (tabla y texto legal), conservando tamaño horizontal 15840×12240 twips, todas las formas y el logo original; se eliminaron secciones vacías extra. Se eliminó una página en blanco y la superposición de contenido.
+- **Migración:** `database/migrations/20261231_configuracion_evento.sql`.
+- **Análisis FESTIHACK:** `docs/ANALISIS_FESTIHACK_DEVFEST.md` (396 PDFs, datos repetidos, roles, numeración y hallazgos).

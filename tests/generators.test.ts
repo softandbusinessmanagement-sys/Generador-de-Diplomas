@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import fs from "node:fs";
 import PizZip from "pizzip";
 import { PDFDocument } from "pdf-lib";
 import { buildDocxFromTemplate, buildTemplateData } from "../lib/docx-template";
@@ -70,4 +71,23 @@ test("genera un PDF válido con el QR incrustado", async () => {
   assert.equal(pdf.getPageCount(), 1);
   assert.ok(bytes.length > 1_000);
   assert.ok(pdf.getPageCount() > 0);
+});
+
+
+test("la plantilla tiene exactamente dos páginas (anverso y reverso) con dimensiones originales", () => {
+  const zip = new PizZip(fs.readFileSync("templates/diploma-template.docx"));
+  const xml = zip.file("word/document.xml")?.asText() ?? "";
+
+  // Un único salto de página y un único sectPr final (sin secciones vacías extra).
+  assert.equal((xml.match(/<w:br[^>]*w:type="page"/g) || []).length, 1);
+  assert.equal((xml.match(/<w:sectPr(?=[\s>])/g) || []).length, 1);
+  assert.match(xml, /w:w="15840"/);
+  assert.match(xml, /w:h="12240"/);
+  assert.match(xml, /w:orient="landscape"/);
+
+  const pageBreakPos = xml.search(/<w:br[^>]*w:type="page"/);
+  const frontPos = xml.indexOf("[Nombres]");
+  const backPos = xml.indexOf("Institución");
+  assert.ok(frontPos > 0 && pageBreakPos > frontPos, "el anverso debe ir antes del salto de página");
+  assert.ok(backPos > pageBreakPos, "el reverso debe ir después del salto de página");
 });

@@ -34,6 +34,12 @@ export function buildTemplateData(payload: {
   tipoDiploma: string;
   rol?: string | null;
   codigoDiploma: string;
+  evento?: string | null;
+  institucion?: string | null;
+  ciudad?: string | null;
+  firmante?: string | null;
+  cargoFirmante?: string | null;
+  programa?: string | null;
 }) {
   return {
     Tipo_Doc: payload.tipoDiploma,
@@ -46,7 +52,14 @@ export function buildTemplateData(payload: {
     "Escuela profesional": payload.escuelaProfesional ?? "",
     Tema: payload.tema ?? payload.tituloLogro,
     "Fecha de evento": formatDateForDiploma(payload.fechaEvento ?? payload.fechaEmision),
-    "Fecha de emisión": formatDateForDiploma(payload.fechaEmision)
+    "Fecha de emisión": formatDateForDiploma(payload.fechaEmision),
+    Evento: payload.evento ?? payload.tema ?? payload.tituloLogro,
+    Institucion: payload.institucion ?? "Universidad Continental",
+    Ciudad: payload.ciudad ?? "Huancayo",
+    Firmante: payload.firmante ?? "",
+    NombreFirmante: payload.firmante ?? "",
+    CargoFirmante: payload.cargoFirmante ?? "",
+    Programa: payload.programa ?? payload.escuelaProfesional ?? ""
   };
 }
 

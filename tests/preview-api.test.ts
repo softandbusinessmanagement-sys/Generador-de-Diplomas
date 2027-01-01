@@ -6,25 +6,6 @@ import PizZip from "pizzip";
 import { POST as bulkPost } from "../app/api/diplomas/masivo/route";
 import * as XLSX from "xlsx";
 
-const previousEnv = {
-  url: process.env.NEXT_PUBLIC_SUPABASE_URL,
-  anon: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  service: process.env.SUPABASE_SERVICE_ROLE_KEY
-};
-
-process.env.NEXT_PUBLIC_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "http://localhost:54321";
-process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "test-anon";
-process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "test-service";
-
-test.after(() => {
-  if (previousEnv.url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-  else process.env.NEXT_PUBLIC_SUPABASE_URL = previousEnv.url;
-  if (previousEnv.anon === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = previousEnv.anon;
-  if (previousEnv.service === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-  else process.env.SUPABASE_SERVICE_ROLE_KEY = previousEnv.service;
-});
-
 test("POST /api/diplomas/preview devuelve un PDF válido sin guardar datos", async () => {
   const response = await previewPost(
     new Request("http://localhost/api/diplomas/preview", {
